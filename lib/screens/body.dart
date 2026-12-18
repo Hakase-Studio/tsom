@@ -164,12 +164,13 @@ class _BodyScreenState extends State<BodyScreen> {
           ),
           const SizedBox(width: 12),
           Expanded(
-            // With body fat entered the burn comes from lean mass
-            // alone, so sex barely changes it: greyed out then.
+            // Always tappable. With body fat entered the burn comes from
+            // lean mass, so sex isn't needed then, but greying it out
+            // looked like the app was stuck.
             child: _segment<bool?>(
               {true: 'Male', false: 'Female'},
               p.male,
-              p.bodyFat != null ? null : (v) => _save(p.copyWith(male: v)),
+              (v) => _save(p.copyWith(male: v)),
             ),
           ),
         ],
