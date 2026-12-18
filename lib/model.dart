@@ -25,8 +25,13 @@ class Profile {
   /// out from the details above.
   final double? dailyKcal;
 
+  /// Enough to work out a daily burn. With body fat entered the burn comes
+  /// from lean mass, so sex isn't needed (the Body screen greys it out).
   bool get complete =>
-      male != null && age != null && heightCm != null && weightKg != null;
+      (male != null || bodyFat != null) &&
+      age != null &&
+      heightCm != null &&
+      weightKg != null;
 
   Profile copyWith({
     bool? male,

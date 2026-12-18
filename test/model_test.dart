@@ -71,6 +71,13 @@ void main() {
     expect(barEnd(10, 72, beyond: true), trackHours);
   });
 
+  test('body fat stands in for sex', () {
+    const noSex = Profile(age: 35, heightCm: 180, weightKg: 80);
+    expect(noSex.complete, isFalse);
+    expect(noSex.copyWith(bodyFat: () => 20).complete, isTrue);
+    expect(noSex.copyWith(male: false).complete, isTrue);
+  });
+
   test('energy is plausible', () {
     final b = Body(man);
     expect(b.resting, closeTo(370 + 21.6 * 64, 1e-6));

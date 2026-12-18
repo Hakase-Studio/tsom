@@ -288,7 +288,7 @@ class _BodyScreenState extends State<BodyScreen> {
       if (!p.complete)
         Panel(
           child: Text(
-            'Enter sex, age, height and weight',
+            'Enter age, height, weight, and sex or body fat %',
             style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
           ),
         )
