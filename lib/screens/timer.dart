@@ -206,13 +206,12 @@ class _TimerScreenState extends State<TimerScreen>
     return 0.9 + 0.1 * math.cos(2 * math.pi * t);
   }
 
-  /// Days, then the time within the day, on one line.
+  /// The whole fast in hours, centred, as large as the width allows.
   Widget _bigClock(BuildContext context, Duration e, {bool muted = false}) {
     final cs = Theme.of(context).colorScheme;
-    final (a, b) = clock(e);
-    final days = dayLabel(e);
+    final (a, b) = clockHours(e);
     final style = TextStyle(
-      fontSize: 56,
+      fontSize: 80,
       height: 1.1,
       fontWeight: FontWeight.w400,
       fontFeatures: tabular,
@@ -220,15 +219,10 @@ class _TimerScreenState extends State<TimerScreen>
     );
     final standard = TextSpan(
       children: [
-        if (days.isNotEmpty)
-          TextSpan(
-            text: '$days  ',
-            style: style.copyWith(fontSize: 24, fontWeight: FontWeight.w500),
-          ),
         TextSpan(text: a, style: style),
         TextSpan(
           text: b,
-          style: style.copyWith(fontSize: 28, color: cs.outline),
+          style: style.copyWith(fontSize: 40, color: cs.outline),
         ),
       ],
     );
@@ -251,17 +245,6 @@ class _TimerScreenState extends State<TimerScreen>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                if (days.isNotEmpty) ...[
-                  Text(
-                    days,
-                    style: style.copyWith(
-                      fontSize: 24,
-                      height: 1,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                ],
                 ClockText(a, height: 46, color: ink, font: timerFont),
                 const SizedBox(width: 6),
                 ClockText(b, height: 22, color: cs.outline, font: timerFont),
@@ -1018,7 +1001,7 @@ class _TimerScreenState extends State<TimerScreen>
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('End fast?'),
-        content: Text('${short(s.elapsed)} so far'),
+        content: Text('${exact(s.elapsed)} so far'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),

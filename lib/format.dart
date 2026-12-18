@@ -17,7 +17,7 @@ const months = [
 String _two(int n) => n.toString().padLeft(2, '0');
 
 /// Time within the current day and milliseconds: 04:04:12 and .384.
-/// Whole days are shown apart, by [dayLabel].
+/// Whole days are shown apart, as in [clockFull].
 (String, String) clock(Duration d) {
   if (d.isNegative) d = Duration.zero;
   final h = d.inHours % 24;
@@ -30,12 +30,13 @@ String _two(int n) => n.toString().padLeft(2, '0');
   );
 }
 
-/// 1 day, 3 days, or empty under a day.
-String dayLabel(Duration d) => switch (d.inDays) {
-  <= 0 => '',
-  1 => '1 day',
-  final n => '$n days',
-};
+/// The whole fast in hours, minutes and seconds, then milliseconds:
+/// 48:29:35 and .615. The timer's big clock.
+(String, String) clockHours(Duration d) {
+  if (d.isNegative) d = Duration.zero;
+  final (within, ms) = clock(d);
+  return ('${_two(d.inHours)}${within.substring(2)}', ms);
+}
 
 /// 04:00:00.000, or 2d 04:04:12.007 past a day.
 String clockFull(Duration d) {
@@ -49,6 +50,15 @@ String clockSeconds(Duration d) {
   final (a, _) = clock(d);
   final days = d.isNegative ? 0 : d.inDays;
   return days > 0 ? '${days}d $a' : a;
+}
+
+/// To the minute: 42m, 18h 42m, 2d 15h 41m.
+String exact(Duration d) {
+  if (d.isNegative) d = Duration.zero;
+  final m = '${d.inMinutes % 60}m';
+  if (d.inHours < 1) return m;
+  if (d.inDays < 1) return '${d.inHours}h $m';
+  return '${d.inDays}d ${d.inHours % 24}h $m';
 }
 
 /// 42m, 18h 42m, 3d 4h.

@@ -20,7 +20,12 @@ void main() {
     expect(stages[stageAt(13)].name, 'Fat burning');
     expect(stages[stageAt(72)].name, 'Immune renewal');
     expect(stages[stageAt(130)].name, 'Fat adapted');
-    expect(dayLabel(const Duration(hours: 49)), '2 days');
+    expect(clockHours(const Duration(hours: 48, minutes: 29, seconds: 35)), (
+      '48:29:35',
+      '.000',
+    ));
+    expect(clockHours(const Duration(hours: 168)).$1, '168:00:00');
+    expect(clockHours(const Duration(minutes: 5)).$1, '00:05:00');
     expect(clockFull(const Duration(hours: 3)), '03:00:00.000');
     final per = hoursPerStage(30);
     expect(per.reduce((a, b) => a + b), closeTo(30, 1e-9));
@@ -266,6 +271,9 @@ void main() {
     );
     expect(short(const Duration(hours: 18, minutes: 42)), '18h 42m');
     expect(short(const Duration(hours: 76)), '3d 4h');
+    expect(exact(const Duration(hours: 63, minutes: 41)), '2d 15h 41m');
+    expect(exact(const Duration(hours: 18, minutes: 42)), '18h 42m');
+    expect(exact(const Duration(minutes: 42)), '42m');
     expect(thousands(2412.4), '2,412');
     expect(mass(1500, false), '1.50 kg');
     expect(mass(453.59237, true), '1.00 lb');
