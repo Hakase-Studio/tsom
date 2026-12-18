@@ -1,0 +1,5 @@
+- The clock counts total hours (48:29:35) and is larger. The day count is gone from the Fast screen.
+- Ending a fast shows how long it ran to the minute.
+- Past 72 hours, Settings can turn off the red warning background. The caution stays on the Fast screen.
+- Graphs have no background. With stages off on graphs, each is a plain line.
+- Body estimates work with body fat entered and no sex chosen.
