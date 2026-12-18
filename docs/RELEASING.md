@@ -61,9 +61,9 @@ RepoType: git
 Repo: https://github.com/Hakase-Studio/tsom.git
 
 Builds:
-  - versionName: 1.0.1
-    versionCode: 2
-    commit: 9759b85b878206e35f15fb777d5b7a54c248c65c
+  - versionName: 1.0.2
+    versionCode: 3
+    commit: 697b241f88b8dc3c3dd4f63e7ab7f3b39398b1f4
     output: build/app/outputs/flutter-apk/app-release.apk
     srclibs:
       - flutter@3.50.3
@@ -80,8 +80,8 @@ Builds:
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
 UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 1.0.1
-CurrentVersionCode: 2
+CurrentVersion: 1.0.2
+CurrentVersionCode: 3
 ```
 
 The recipe starts at the newest release; after that F-Droid adds each new tag to `Builds` by itself. `srclibs` names the Flutter version the tag builds with. Raise it there when the app moves to a newer Flutter.
