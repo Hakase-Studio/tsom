@@ -40,6 +40,22 @@ void main() {
     final mid = trackColor(24);
     final rgb = Color.lerp(stages[3].color, stages[4].color, 0.5)!;
     expect(mid.computeLuminance(), greaterThan(rgb.computeLuminance()));
+    // Dots take the stage's own colour right up to its boundary.
+    expect(hex(stageColorAt(23.9)), hex(stages[3].color));
+    expect(hex(stageColorAt(24)), hex(stages[4].color));
+    // Dithering: solid at a stage's middle, half and half at a boundary,
+    // and only ever the two stage colours, never a shade between.
+    Set<int> cells(double h) => {
+      for (var x = 0; x < 4; x++)
+        for (var y = 0; y < 4; y++) hex(ditherColor(h, x, y)),
+    };
+    expect(cells(8), {hex(stages[1].color)});
+    expect(cells(12), {hex(stages[1].color), hex(stages[2].color)});
+    final half = [
+      for (var x = 0; x < 4; x++)
+        for (var y = 0; y < 4; y++) ditherColor(12, x, y),
+    ].where((c) => hex(c) == hex(stages[2].color)).length;
+    expect(half, 8);
     // Gradient stops rise from 0 to 1, one colour per stop.
     final (colors, stops) = trackGradient();
     expect(colors.length, stops.length);
@@ -105,6 +121,87 @@ void main() {
     );
   });
 
+  test('own daily burn replaces the formulas', () {
+    final own = Body(man.copyWith(dailyKcal: () => 1800));
+    expect(own.daily, 1800);
+    expect(own.calculated, closeTo(Body(man).daily, 1e-9));
+    expect(own.perHour, 75);
+    expect(own.fatRateSteady, lessThan(Body(man).fatRateSteady));
+    final back = Profile.fromMap(man.copyWith(dailyKcal: () => 1800).toMap());
+    expect(back.dailyKcal, 1800);
+    expect(Profile.fromMap(man.toMap()).dailyKcal, isNull);
+  });
+
+  test('TBF loss per day', () {
+    final b = Body(man);
+    // A day of steady fat burn takes a fraction of a point off body fat.
+    expect(b.tbfLossPerDay, inInclusiveRange(0.05, 0.3));
+    expect(b.fatSharePerDay, closeTo(b.fatRateSteady * 24 / 160, 1e-9));
+  });
+
+  test('sex changes resting burn only without body fat', () {
+    Body with_(bool male, double? fat) => Body(
+      Profile(
+        male: male,
+        age: 35,
+        heightCm: 180,
+        weightKg: 80,
+        bodyFat: fat,
+        steps: 6000,
+      ),
+    );
+    // Mifflin-St Jeor: 166 kcal apart before daily living and walking.
+    expect(with_(true, null).resting - with_(false, null).resting, 166);
+    // Katch-McArdle: lean mass already carries the difference.
+    expect(with_(true, 20).resting, with_(false, 20).resting);
+  });
+
+  test('Daniel fast estimates', () {
+    final d = DanielBody(Body(man));
+    const end = danielDays * 24.0;
+    // Some kilograms over three weeks, mostly fat, never more than the
+    // shortfall could pay for.
+    expect(d.fat(end), inInclusiveRange(1500, 4500));
+    expect(d.lean(end), lessThan(d.fat(end)));
+    expect(
+      d.weightLost(end),
+      closeTo(d.fat(end) + d.lean(end) + d.water(end), 1e-6),
+    );
+    expect(d.fat(end) * 9.44, lessThanOrEqualTo(d.shortfall(end)));
+    // Everything moves one way, and the burn eases off as weight falls.
+    for (var h = 24.0; h <= end; h += 24) {
+      expect(d.fat(h), greaterThan(d.fat(h - 24)));
+      expect(d.tbf(h), lessThan(d.tbf(h - 24)));
+      expect(d.burn(h), lessThanOrEqualTo(d.burn(h - 24)));
+    }
+    expect(d.fat(0), 0);
+    // Past the goal it keeps going.
+    expect(d.fat(end * 2), greaterThan(d.fat(end)));
+  });
+
+  test('goal presets', () {
+    expect(Preset.byId('daniel').goal(DateTime(2026))!.inDays, 21);
+    expect(Preset.byId('nonsense').id, 'open');
+    ownGoal = const Duration(hours: 40);
+    expect(Preset.byId('own').goal(DateTime(2026)), const Duration(hours: 40));
+    expect(Fast(start: DateTime(2026), preset: 'daniel').daniel, isTrue);
+  });
+
+  test('goals run even to even, then shortest to longest', () {
+    ownGoal = const Duration(days: 5);
+    final noon = DateTime(2026, 12, 18, 12);
+    expect(
+      [for (final p in presetsInOrder(noon)) p.id],
+      ['even', 'evening', 'three', 'own', 'seven', 'daniel', 'open'],
+    );
+    // Late at night, until evening is longer than a day.
+    ownGoal = const Duration(hours: 12);
+    expect(
+      [for (final p in presetsInOrder(DateTime(2026, 12, 18, 23))) p.id],
+      ['even', 'own', 'evening', 'three', 'seven', 'daniel', 'open'],
+    );
+  });
+
   test('estimated body fat without entry', () {
     final b = Body(
       const Profile(male: false, age: 40, heightCm: 165, weightKg: 65),
@@ -151,6 +248,10 @@ void main() {
 
   test('format', () {
     expect(
+      clockSeconds(const Duration(hours: 30, seconds: 5, milliseconds: 900)),
+      '1d 06:00:05',
+    );
+    expect(
       clockFull(
         const Duration(hours: 52, minutes: 4, seconds: 12, milliseconds: 7),
       ),
@@ -161,5 +262,23 @@ void main() {
     expect(thousands(2412.4), '2,412');
     expect(mass(1500, false), '1.50 kg');
     expect(mass(453.59237, true), '1.00 lb');
+  });
+
+  test('codes unlock their eggs, whatever the case', () {
+    expect(eggForCode('tsom'), Egg.hourglass);
+    expect(eggForCode(' TSOM '), Egg.hourglass);
+    expect(eggForCode('Purely'), Egg.purely);
+    expect(eggForCode('SaKuRa'), Egg.sakura);
+    expect(eggForCode('sakuraascii'), isNull);
+    expect(eggForCode('daniel'), isNull);
+    expect(eggForCode(''), isNull);
+  });
+
+  test('only a fast started as it began counts for the eggs', () {
+    final now = DateTime(2026, 12, 18, 12);
+    expect(startedLive(now, now), isTrue);
+    expect(startedLive(now.subtract(const Duration(seconds: 90)), now), isTrue);
+    expect(startedLive(now.subtract(const Duration(hours: 3)), now), isFalse);
+    expect(purelyGoals, {'even', 'evening', 'three'});
   });
 }

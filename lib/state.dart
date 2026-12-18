@@ -30,6 +30,20 @@ class AppState extends ChangeNotifier {
   bool _warning = false;
   int _minute = 0;
 
+  /// Hidden backgrounds unlocked so far, and the one shown (null for none).
+  Set<Egg> unlocked = {};
+  Egg? backdrop;
+
+  /// Set to an egg the moment it unlocks, so the app can say so.
+  final justUnlocked = ValueNotifier<Egg?>(null);
+
+  /// The start (ms) of the running fast while it counts towards the eggs:
+  /// started live and its start never changed. Kept out of CSV exports.
+  int? _clean;
+
+  /// Goals from [purelyGoals] completed by such fasts.
+  Set<String> _done = {};
+
   Duration get elapsed =>
       active == null ? Duration.zero : DateTime.now().difference(active!.start);
   double get hours => elapsed.inMilliseconds / 3600000;
@@ -37,8 +51,14 @@ class AppState extends ChangeNotifier {
   /// Current stage, 0 when not fasting.
   int get stage => active == null ? 0 : stageAt(hours);
 
-  /// Fasting past 72 hours.
-  bool get warning => active != null && hours >= 72;
+  /// Something moves behind the screens: the 72-hour warning, a Daniel
+  /// fast's vegetables or an unlocked background.
+  bool get busyBackground =>
+      warning || (active?.daniel ?? false) || backdrop != null;
+
+  /// Fasting from food past 72 hours. A Daniel fast eats vegetables, so it
+  /// never sets this off.
+  bool get warning => active != null && !active!.daniel && hours >= 72;
 
   Future<void> load({String? path}) async {
     _db = await openDatabase(
@@ -74,10 +94,28 @@ class AppState extends ChangeNotifier {
       orElse: () => ThemeChoice.dark,
     );
     colourBlind = kv['palette'] == 'colourblind';
+    barStyle = BarStyle.values.firstWhere(
+      (s) => s.name == kv['style'],
+      orElse: () => BarStyle.gradient,
+    );
     disclaimerSeen = kv['disclaimer'] == '1';
     beyondGoal = kv['beyond'] != '0';
+    timerFont = TimerFont.values.firstWhere(
+      (f) => f.name == kv['clock'],
+      orElse: () => TimerFont.standard,
+    );
+    final own = int.tryParse(kv['own_goal'] ?? '');
+    if (own != null && own > 0) ownGoal = Duration(minutes: own);
     graphStages = kv['graphstages'] != '0';
     chartAlt = {...?kv['charts']?.split(',').where((c) => c.isNotEmpty)};
+    unlocked = {
+      for (final e in Egg.values)
+        if ((kv['eggs'] ?? '').split(',').contains(e.name)) e,
+    };
+    // Only an unlocked background can be shown, whatever a file says.
+    backdrop = unlocked.where((e) => e.name == kv['backdrop']).firstOrNull;
+    _clean = int.tryParse(kv['clean'] ?? '');
+    _done = {...?kv['done']?.split(',').where((c) => c.isNotEmpty)};
 
     final rows = await _db.query('fasts', orderBy: 'start DESC');
     final all = rows.map(_fromRow).toList();
@@ -106,6 +144,12 @@ class AppState extends ChangeNotifier {
   /// Rebuilds the app when the stage changes (Dynamic theme, 72-hour
   /// warning) and once a minute during a fast (log and body figures).
   void _check() {
+    final f = active;
+    if (f != null &&
+        _clean == f.start.millisecondsSinceEpoch &&
+        elapsed >= const Duration(hours: 72)) {
+      unlock(Egg.hourglass);
+    }
     final minute = active == null ? 0 : elapsed.inMinutes;
     if (stage != _stage || warning != _warning || minute != _minute) {
       _minute = minute;
@@ -139,12 +183,28 @@ class AppState extends ChangeNotifier {
       'fasts',
       _toRow(Fast(start: at, goal: p.goal(at), preset: p.id)),
     );
+    _clean = startedLive(at, DateTime.now()) ? at.millisecondsSinceEpoch : null;
+    await _put({'clean': '${_clean ?? ''}'});
     await _reload();
   }
 
   Future<void> end() async {
     final f = active;
     if (f == null) return;
+    final now = DateTime.now();
+    if (_clean == f.start.millisecondsSinceEpoch) {
+      final length = now.difference(f.start);
+      if (length >= const Duration(hours: 72)) await unlock(Egg.hourglass);
+      if (purelyGoals.contains(f.preset) &&
+          f.goal != null &&
+          length >= f.goal!) {
+        _done.add(f.preset);
+        await _put({'done': _done.join(',')});
+        if (_done.containsAll(purelyGoals)) await unlock(Egg.purely);
+      }
+    }
+    _clean = null;
+    await _put({'clean': ''});
     await _db.update(
       'fasts',
       {'end': DateTime.now().millisecondsSinceEpoch},
@@ -152,6 +212,13 @@ class AppState extends ChangeNotifier {
       whereArgs: [f.id],
     );
     await _reload();
+  }
+
+  /// The goal the Own goal preset sets, kept for next time.
+  Future<void> setOwnGoal(Duration g) async {
+    ownGoal = g;
+    notifyListeners();
+    await _put({'own_goal': '${g.inMinutes}'});
   }
 
   /// Moves the running fast to a longer goal; a shorter one is refused.
@@ -169,19 +236,29 @@ class AppState extends ChangeNotifier {
     await _reload();
   }
 
-  Future<void> setStart(DateTime at) async {
+  /// Moves the running fast's start, replacing the old one. Returns why it
+  /// was refused, or null.
+  Future<String?> setStart(DateTime at) async {
     final f = active;
-    if (f == null || at.isAfter(DateTime.now())) return;
+    if (f == null) return null;
+    if (at.isAfter(DateTime.now())) return 'Start can\'t be in the future';
+    for (final o in history) {
+      if (at.isBefore(o.end!)) return 'Overlaps an earlier fast';
+    }
+    // A moved start no longer counts towards the eggs.
+    _clean = null;
+    await _put({'clean': ''});
     await _db.update(
       'fasts',
       {
         'start': at.millisecondsSinceEpoch,
-        'goal': Preset.byId(f.preset).goal(at)?.inMilliseconds,
+        'goal': _goalFor(f, at)?.inMilliseconds,
       },
       where: 'id = ?',
       whereArgs: [f.id],
     );
     await _reload();
+    return null;
   }
 
   /// Changes a finished fast's times. Returns why it was refused, or null.
@@ -200,7 +277,7 @@ class AppState extends ChangeNotifier {
       {
         'start': start.millisecondsSinceEpoch,
         'end': end.millisecondsSinceEpoch,
-        'goal': Preset.byId(f.preset).goal(start)?.inMilliseconds,
+        'goal': _goalFor(f, start)?.inMilliseconds,
       },
       where: 'id = ?',
       whereArgs: [f.id],
@@ -208,6 +285,10 @@ class AppState extends ChangeNotifier {
     await _reload();
     return null;
   }
+
+  /// [f]'s goal when it starts at [at]. An own goal stays as it was set.
+  static Duration? _goalFor(Fast f, DateTime at) =>
+      f.preset == 'own' ? f.goal : Preset.byId(f.preset).goal(at);
 
   Future<void> delete(Fast f) async {
     await _db.delete('fasts', where: 'id = ?', whereArgs: [f.id]);
@@ -291,10 +372,54 @@ class AppState extends ChangeNotifier {
     await _put({'palette': v ? 'colourblind' : 'standard'});
   }
 
+  /// Gradients and lines (the default), dithered pixels or dots.
+  Future<void> setBarStyle(BarStyle v) async {
+    barStyle = v;
+    notifyListeners();
+    await _put({'style': v.name});
+  }
+
+  /// The timer's digits: the app's type, seven-segment or dots.
+  Future<void> setTimerFont(TimerFont f) async {
+    timerFont = f;
+    notifyListeners();
+    await _put({'clock': f.name});
+  }
+
   Future<void> setTheme(ThemeChoice t) async {
     theme = t;
     notifyListeners();
     await _put({'theme': t.name});
+  }
+
+  /// Unlocks [e] and shows it. Returns false if it was already unlocked.
+  /// [announce] tells the app to say so.
+  Future<bool> unlock(Egg e, {bool announce = true}) async {
+    if (unlocked.contains(e)) return false;
+    unlocked = {...unlocked, e};
+    backdrop = e;
+    if (announce) justUnlocked.value = e;
+    notifyListeners();
+    await _put({
+      'eggs': unlocked.map((u) => u.name).join(','),
+      'backdrop': e.name,
+    });
+    return true;
+  }
+
+  /// The hidden background shown, or null for none.
+  Future<void> setBackdrop(Egg? e) async {
+    backdrop = e;
+    notifyListeners();
+    await _put({'backdrop': e?.name ?? ''});
+  }
+
+  /// Unlocks what [code] opens. Returns the egg, or null if it opens nothing.
+  Future<Egg?> enterCode(String code) async {
+    final e = eggForCode(code);
+    if (e == null) return null;
+    if (!await unlock(e, announce: false)) await setBackdrop(e);
+    return e;
   }
 
   Map<String, String> get settings => {
@@ -302,8 +427,11 @@ class AppState extends ChangeNotifier {
     'units': imperial ? 'imperial' : 'metric',
     'theme': theme.name,
     'palette': colourBlind ? 'colourblind' : 'standard',
+    'style': barStyle.name,
     'beyond': beyondGoal ? '1' : '0',
     'graphstages': graphStages ? '1' : '0',
+    'own_goal': '${ownGoal.inMinutes}',
+    'clock': timerFont.name,
   };
 
   String exportCsv() => toCsv([?active, ...history], settings);
@@ -336,8 +464,11 @@ class AppState extends ChangeNotifier {
       'units',
       'theme',
       'palette',
+      'style',
       'beyond',
       'graphstages',
+      'own_goal',
+      'clock',
     };
     await _put({
       for (final e in data.settings.entries)

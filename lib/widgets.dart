@@ -13,6 +13,14 @@ double axisHours(double now, double? goal) {
   return (want / step).ceil() * step.toDouble();
 }
 
+/// Centres of dots [pitch] apart along [length], as many as fit, centred.
+/// The bar and the charts are drawn in these dots, like Braille.
+List<double> dotCentres(double length, double pitch) {
+  final n = (length / pitch).floor();
+  final shift = (length - n * pitch) / 2;
+  return [for (var k = 0; k < n; k++) shift + k * pitch + pitch / 2];
+}
+
 /// The timer's bar: each stage as wide as it lasts, colours blending across
 /// boundaries, filled up to now. A pointer marks now and a line the goal.
 class StageTrack extends StatelessWidget {
@@ -55,10 +63,40 @@ class StageTrack extends StatelessWidget {
               height,
               cs,
               colourBlind,
+              barStyle,
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// The timer's bar on its own, every stage filled, with no pointer or hour
+/// marks: shows the colours and style in Settings.
+class StagePreview extends StatelessWidget {
+  const StagePreview({super.key, this.height = 28});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return LayoutBuilder(
+      builder: (context, box) => CustomPaint(
+        size: Size(box.maxWidth, height),
+        painter: _TrackPainter(
+          trackHours,
+          null,
+          trackHours,
+          null,
+          height,
+          cs,
+          colourBlind,
+          barStyle,
+          bare: true,
+        ),
+      ),
     );
   }
 }
@@ -72,7 +110,9 @@ class _TrackPainter extends CustomPainter {
     this.h,
     this.cs,
     this.cb,
-  );
+    this.style, {
+    this.bare = false,
+  });
 
   /// Room above the bar for the pointer.
   static const top = 10.0;
@@ -84,10 +124,14 @@ class _TrackPainter extends CustomPainter {
   final double h;
   final ColorScheme cs;
   final bool cb;
+  final BarStyle style;
+
+  /// Just the strip: no pointer, cut or hour marks.
+  final bool bare;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.translate(0, top);
+    if (!bare) canvas.translate(0, top);
     final n = stages.length;
     final w = size.width;
     // Each stage's width matches how long it lasts.
@@ -95,31 +139,106 @@ class _TrackPainter extends CustomPainter {
     double left(int i) => xAt(stages[i].startH);
     double right(int i) => xAt(trackEnd(i));
 
-    // One strip whose colours blend across each stage boundary. Faint ahead
-    // of now, solid behind it.
-    final (colors, stops) = trackGradient(end);
-    final bar = RRect.fromLTRBR(0, 0, w, h, Radius.circular(h / 3));
-    final rect = Offset.zero & Size(w, h);
-    canvas.drawRRect(
-      bar,
-      Paint()
-        ..shader = LinearGradient(
-          colors: [for (final c in colors) c.withValues(alpha: 0.24)],
-          stops: stops,
-        ).createShader(rect),
-    );
-    if (hours > 0) {
+    if (style == BarStyle.dots) {
+      // Dots four rows high, each column in the colour of the stage it
+      // sits in. Faint ahead of now, solid behind it.
+      final pitch = h / 4;
+      final r = pitch * 0.42;
+      final ys = dotCentres(h, pitch);
+      final dot = Paint();
+      for (final x in dotCentres(w, pitch)) {
+        final hr = x / w * end;
+        final c = stageColorAt(hr);
+        dot.color = hours > 0 && hr <= hours ? c : c.withValues(alpha: 0.28);
+        for (final y in ys) {
+          canvas.drawCircle(Offset(x, y), r, dot);
+        }
+      }
+    } else if (style == BarStyle.dithered) {
+      // Square pixels with no gaps, eight rows high, each stage dithering
+      // into the next. Faint ahead of now, solid behind it.
+      final bar = RRect.fromLTRBR(0, 0, w, h, Radius.circular(h / 3));
+      final px = h / 8;
+      final paint = Paint();
       canvas.save();
       canvas.clipRRect(bar);
-      canvas.drawRect(
-        Rect.fromLTRB(0, 0, xAt(hours), h),
+      for (var c = 0; c * px < w; c++) {
+        final hr = (c + 0.5) * px / w * end;
+        final done = hours > 0 && hr <= hours;
+        for (var r = 0; r < 8; r++) {
+          final col = ditherColor(hr, c, r);
+          // Solid colours, faint ones mixed with the background, so the
+          // overlapping pixel edges never show as a grid.
+          paint.color = done
+              ? col
+              : Color.alphaBlend(col.withValues(alpha: 0.28), cs.surface);
+          canvas.drawRect(
+            Rect.fromLTWH(c * px, r * px, px + 0.5, px + 0.5),
+            paint,
+          );
+        }
+      }
+      _cut(canvas, xAt, w);
+      canvas.restore();
+    } else if (style == BarStyle.plain) {
+      // The first bar: each stage a solid segment with a thin gap between.
+      // Faint ahead of now, solid behind it.
+      final bar = RRect.fromLTRBR(0, 0, w, h, Radius.circular(h / 3));
+      final now = hours > 0 ? xAt(hours) : 0.0;
+      canvas.save();
+      canvas.clipRRect(bar);
+      for (var i = 0; i < n; i++) {
+        final l = left(i), r = right(i);
+        if (l >= w) break;
+        final c = stages[i].color;
+        canvas.drawRect(
+          Rect.fromLTRB(l, 0, r, h),
+          Paint()
+            ..color = Color.alphaBlend(c.withValues(alpha: 0.28), cs.surface),
+        );
+        if (now > l) {
+          canvas.drawRect(
+            Rect.fromLTRB(l, 0, math.min(r, now), h),
+            Paint()..color = c,
+          );
+        }
+        if (i > 0) {
+          canvas.drawRect(
+            Rect.fromLTWH(l - 1, 0, 2, h),
+            Paint()..color = cs.surface,
+          );
+        }
+      }
+      _cut(canvas, xAt, w);
+      canvas.restore();
+    } else {
+      // One strip whose colours blend across each stage boundary. Faint
+      // ahead of now, solid behind it.
+      final (colors, stops) = trackGradient(end);
+      final bar = RRect.fromLTRBR(0, 0, w, h, Radius.circular(h / 3));
+      final rect = Offset.zero & Size(w, h);
+      canvas.drawRRect(
+        bar,
         Paint()
           ..shader = LinearGradient(
-            colors: colors,
+            colors: [for (final c in colors) c.withValues(alpha: 0.24)],
             stops: stops,
           ).createShader(rect),
       );
-      canvas.restore();
+      if (hours > 0) {
+        canvas.save();
+        canvas.clipRRect(bar);
+        canvas.drawRect(
+          Rect.fromLTRB(0, 0, xAt(hours), h),
+          Paint()
+            ..shader = LinearGradient(
+              colors: colors,
+              stops: stops,
+            ).createShader(rect),
+        );
+        _cut(canvas, xAt, w);
+        canvas.restore();
+      }
     }
 
     if (selected != null && stages[selected!].startH < end) {
@@ -152,15 +271,11 @@ class _TrackPainter extends CustomPainter {
         Paint()..color = cs.onSurface,
       );
     }
-    // Now: a pointer above the bar and a cut through it, like a playhead.
-    // The goal line has no pointer, so the two never read alike.
+    // Now: a pointer above the bar, like a playhead. The goal line has no
+    // pointer, so the two never read alike.
+    if (bare) return;
     if (hours > 0) {
-      final x = xAt(hours).clamp(1.5, w - 1.5);
-      canvas.drawRRect(
-        RRect.fromLTRBR(x - 1.5, 0, x + 1.5, h, const Radius.circular(1.5)),
-        Paint()..color = cs.surface,
-      );
-      final px = x.clamp(6.0, w - 6.0);
+      final px = xAt(hours).clamp(6.0, w - 6.0);
       canvas.drawPath(
         Path()
           ..moveTo(px - 6, -top)
@@ -171,7 +286,7 @@ class _TrackPainter extends CustomPainter {
       );
     }
 
-    final style = TextStyle(
+    final label = TextStyle(
       fontSize: 11,
       color: cs.onSurfaceVariant,
       fontFeatures: tabular,
@@ -182,7 +297,7 @@ class _TrackPainter extends CustomPainter {
     for (final i in [0, 4, 1, 2, 3, 5, 6, 7]) {
       if (i >= n || stages[i].startH >= end) continue;
       final tp = TextPainter(
-        text: TextSpan(text: '${stages[i].startH.round()}h', style: style),
+        text: TextSpan(text: '${stages[i].startH.round()}h', style: label),
         textDirection: TextDirection.ltr,
       )..layout();
       final x = math.min(left(i), w - tp.width);
@@ -196,6 +311,19 @@ class _TrackPainter extends CustomPainter {
     }
   }
 
+  /// A cut through the strip at now, under the pointer.
+  void _cut(Canvas canvas, double Function(double) xAt, double w) {
+    if (bare || hours <= 0) return;
+    // Inside a rounded end the notch would break the corner; the pointer
+    // above shows now there.
+    final x = xAt(hours);
+    if (x < h / 3 + 1.5 || x > w - h / 3 - 1.5) return;
+    canvas.drawRRect(
+      RRect.fromLTRBR(x - 1.5, 0, x + 1.5, h, const Radius.circular(1.5)),
+      Paint()..color = cs.surface,
+    );
+  }
+
   @override
   bool shouldRepaint(_TrackPainter o) =>
       o.hours != hours ||
@@ -203,27 +331,49 @@ class _TrackPainter extends CustomPainter {
       o.end != end ||
       o.selected != selected ||
       o.cs != cs ||
-      o.cb != cb;
+      o.cb != cb ||
+      o.style != style;
 }
 
 /// A thin band with each stage as wide as the hours spent in it.
 class StageBand extends StatelessWidget {
-  const StageBand({super.key, required this.hours, this.height = 6});
+  const StageBand({
+    super.key,
+    required this.hours,
+    this.height = 6,
+    this.daniel = false,
+  });
 
   /// Hours per stage, as from [hoursPerStage].
   final List<double> hours;
   final double height;
 
+  /// A Daniel fast, which has no stages: its own colour, end to end.
+  final bool daniel;
+
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: Size(double.infinity, height),
-    painter: _BandPainter(
-      hours,
-      height,
-      Theme.of(context).colorScheme,
-      colourBlind,
-    ),
-  );
+  Widget build(BuildContext context) => daniel
+      ? CustomPaint(
+          size: Size(double.infinity, height),
+          painter: _DayPainter(
+            1,
+            1,
+            height,
+            Theme.of(context).colorScheme,
+            colourBlind,
+            barStyle,
+            bare: true,
+          ),
+        )
+      : CustomPaint(
+          size: Size(double.infinity, height),
+          painter: _BandPainter(
+            hours,
+            height,
+            Theme.of(context).colorScheme,
+            colourBlind,
+          ),
+        );
 }
 
 class _BandPainter extends CustomPainter {
@@ -237,16 +387,78 @@ class _BandPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final total = hours.fold(0.0, (a, b) => a + b);
-    final bar = RRect.fromLTRBR(0, 0, size.width, h, Radius.circular(h / 2));
-    canvas.save();
-    canvas.clipRRect(bar);
-    canvas.drawRect(
-      Offset.zero & Size(size.width, h),
-      Paint()..color = cs.surfaceContainerHighest,
-    );
-    if (total > 0) {
-      var x = 0.0;
+    if (barStyle == BarStyle.dithered) {
+      // Pixels dithering from stage to stage. A point along the band is
+      // [at] hours into stage i, so it dithers as the timer's bar does.
+      final bar = RRect.fromLTRBR(0, 0, size.width, h, Radius.circular(h / 2));
+      final rows = math.max(1, (h / 2).round());
+      final px = h / rows;
+      final paint = Paint();
+      canvas.save();
+      canvas.clipRRect(bar);
+      for (var c = 0; c * px < size.width; c++) {
+        var at = (c + 0.5) * px / size.width * total;
+        var hr = 0.0;
+        for (var i = 0; i < hours.length; i++) {
+          if (at < hours[i] || i == hours.length - 1) {
+            hr = stages[i].startH + at;
+            break;
+          }
+          at -= hours[i];
+        }
+        for (var r = 0; r < rows; r++) {
+          paint.color = total > 0
+              ? ditherColor(hr, c, r)
+              : cs.surfaceContainerHighest;
+          canvas.drawRect(
+            Rect.fromLTWH(c * px, r * px, px + 0.5, px + 0.5),
+            paint,
+          );
+        }
+      }
+      canvas.restore();
+      return;
+    }
+    if (barStyle == BarStyle.gradient && total > 0) {
+      // Each stage's colour at the middle of its stretch, blending into
+      // the next, as on the timer's bar.
+      final colors = <Color>[], stops = <double>[];
+      var at = 0.0;
       for (var i = 0; i < hours.length; i++) {
+        if (hours[i] <= 0) continue;
+        colors.add(stages[i].color);
+        stops.add((at + hours[i] / 2) / total);
+        at += hours[i];
+      }
+      if (colors.length == 1) {
+        colors.add(colors.first);
+        stops
+          ..clear()
+          ..addAll([0, 1]);
+      }
+      final rect = Offset.zero & Size(size.width, h);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, Radius.circular(h / 2)),
+        Paint()
+          ..shader = LinearGradient(
+            colors: colors,
+            stops: stops,
+          ).createShader(rect),
+      );
+      return;
+    }
+    if (barStyle == BarStyle.plain || barStyle == BarStyle.gradient) {
+      // Solid segments, one per stage. Gradient comes here only when the
+      // band is empty, to draw it grey.
+      final bar = RRect.fromLTRBR(0, 0, size.width, h, Radius.circular(h / 2));
+      canvas.save();
+      canvas.clipRRect(bar);
+      canvas.drawRect(
+        Offset.zero & Size(size.width, h),
+        Paint()..color = cs.surfaceContainerHighest,
+      );
+      var x = 0.0;
+      for (var i = 0; total > 0 && i < hours.length; i++) {
         if (hours[i] <= 0) continue;
         final w = hours[i] / total * size.width;
         canvas.drawRect(
@@ -261,8 +473,31 @@ class _BandPainter extends CustomPainter {
         }
         x += w;
       }
+      canvas.restore();
+      return;
     }
-    canvas.restore();
+    // The same dots as the timer's bar: each column takes the colour of the
+    // stage it falls in, grey when the band is empty.
+    final pitch = h / math.max(1, (h / 3).round());
+    final dot = Paint();
+    final ys = dotCentres(h, pitch);
+    for (final x in dotCentres(size.width, pitch)) {
+      var color = cs.surfaceContainerHighest;
+      if (total > 0) {
+        var at = x / size.width * total;
+        for (var i = 0; i < hours.length; i++) {
+          if (at < hours[i] || i == hours.length - 1) {
+            color = stages[i].color;
+            break;
+          }
+          at -= hours[i];
+        }
+      }
+      dot.color = color;
+      for (final y in ys) {
+        canvas.drawCircle(Offset(x, y), pitch * 0.42, dot);
+      }
+    }
   }
 
   @override
@@ -283,7 +518,12 @@ class MiniChart extends StatefulWidget {
     this.bands = true,
     this.swap,
     this.onSwap,
+    this.daniel = false,
   });
+
+  /// A Daniel fast: one colour deepening along the chart, no stage bands,
+  /// and the axis in days.
+  final bool daniel;
 
   /// Scale from zero; false scales to the curve's own range, for values
   /// that change by fractions (body fat %).
@@ -368,6 +608,9 @@ class _MiniChartState extends State<MiniChart> {
             w.zeroBase,
             w.bands,
             at,
+            colourBlind,
+            barStyle,
+            w.daniel,
           ),
         ),
       ),
@@ -404,6 +647,8 @@ class _MiniChartState extends State<MiniChart> {
             ],
           ),
           const SizedBox(height: 4),
+          // Sized from the widest figure on the chart and the longest hour
+          // label, so the scale stays put while a finger drags along it.
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -411,18 +656,26 @@ class _MiniChartState extends State<MiniChart> {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text(w.value(at ?? w.hours), maxLines: 1, style: figure),
-                if (at != null) ...[
-                  const SizedBox(width: 6),
+                _Fixed(
+                  _widest(),
+                  Text(w.value(at ?? w.hours), maxLines: 1, style: figure),
+                  figure,
+                ),
+                const SizedBox(width: 6),
+                _Fixed(
+                  'at 000h 00m',
                   Text(
-                    'at ${_hourLabel(at)}',
+                    at == null
+                        ? ''
+                        : 'at ${w.daniel ? _dayLabel(at) : _hourLabel(at)}',
                     style: TextStyle(
                       fontSize: 12,
                       fontFeatures: tabular,
                       color: cs.primary,
                     ),
                   ),
-                ],
+                  const TextStyle(fontSize: 12, fontFeatures: tabular),
+                ),
               ],
             ),
           ),
@@ -435,10 +688,15 @@ class _MiniChartState extends State<MiniChart> {
             const SizedBox(height: 4),
             Row(
               children: [
-                Text('0h', style: TextStyle(fontSize: 11, color: cs.outline)),
+                Text(
+                  w.daniel ? 'Day 0' : '0h',
+                  style: TextStyle(fontSize: 11, color: cs.outline),
+                ),
                 const Spacer(),
                 Text(
-                  '${w.range.round()}h',
+                  w.daniel
+                      ? 'Day ${(w.range / 24).round()}'
+                      : '${w.range.round()}h',
                   style: TextStyle(fontSize: 11, color: cs.outline),
                 ),
               ],
@@ -449,12 +707,46 @@ class _MiniChartState extends State<MiniChart> {
     );
   }
 
+  /// The longest figure the chart shows anywhere along its range.
+  String _widest() {
+    var best = widget.value(widget.hours);
+    for (var i = 0; i <= 48; i++) {
+      final v = widget.value(widget.range * i / 48);
+      if (v.length > best.length) best = v;
+    }
+    return best;
+  }
+
+  /// Day 3, 14h.
+  static String _dayLabel(double h) {
+    final d = (h / 24).floor(), r = (h - d * 24).round();
+    return r == 0 || r == 24 ? 'day ${(h / 24).round()}' : 'day $d, ${r}h';
+  }
+
   static String _hourLabel(double h) {
     final m = (h * 60).round();
     if (m < 60) return '${m}m';
     if (m % 60 == 0 || h >= 24) return '${(m / 60).round()}h';
     return '${m ~/ 60}h ${m % 60}m';
   }
+}
+
+/// [child] in the space [template] would take in [style], so text that
+/// changes keeps one width.
+class _Fixed extends StatelessWidget {
+  const _Fixed(this.template, this.child, this.style);
+
+  final String template;
+  final Widget child;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Opacity(opacity: 0, child: Text(template, maxLines: 1, style: style)),
+      Positioned.fill(child: child),
+    ],
+  );
 }
 
 class _ChartPainter extends CustomPainter {
@@ -466,6 +758,9 @@ class _ChartPainter extends CustomPainter {
     this.zeroBase,
     this.bands,
     this.at,
+    this.cb,
+    this.style,
+    this.daniel,
   );
 
   final double Function(double) f;
@@ -475,6 +770,13 @@ class _ChartPainter extends CustomPainter {
 
   /// The hour picked by touch, marked with a line and a dot.
   final double? at;
+
+  /// The colour-blind palette is on, so stage colours repaint when it
+  /// changes.
+  final bool cb;
+
+  final BarStyle style;
+  final bool daniel;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -495,8 +797,105 @@ class _ChartPainter extends CustomPainter {
       size.height - (v - lo) / (hi - lo) * size.height,
     );
 
-    // Faint stage bands behind the curve, in the bar's colours.
-    for (var i = 0; bands && i < stages.length; i++) {
+    if (style == BarStyle.gradient || style == BarStyle.plain) {
+      _line(canvas, size, p, n, ys);
+    } else {
+      canvas.save();
+      canvas.clipRRect(_corners(size));
+      _cells(canvas, size, p);
+      canvas.restore();
+    }
+
+    // Now: a ring on the curve in the current stage's colour.
+    if (hours > 0 && hours <= range) {
+      final o = p(hours, f(hours));
+      canvas
+        ..drawCircle(o, 4.5, Paint()..color = cs.surfaceContainerLow)
+        ..drawCircle(
+          o,
+          3.5,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..color = daniel
+                ? danielAt(hours / range)
+                : style == BarStyle.gradient
+                ? trackColor(hours)
+                : stageColorAt(hours),
+        );
+    }
+    _mark(canvas, size, p);
+  }
+
+  /// Dots or dithered pixels.
+  void _cells(Canvas canvas, Size size, Offset Function(double, double) p) {
+    // In each column, the cells under the curve are lit.
+    // Up to now they take the stage colour of that hour, the top one solid
+    // so the curve reads as a line. Ahead of now they are fainter, and
+    // unlit dots fainter still. With stage bands off, everything but the
+    // part already fasted is grey.
+    final dither = style == BarStyle.dithered;
+    const pitch = 3.0, r = 1.2;
+    final rows = dotCentres(size.height, pitch);
+    var col = -1;
+    final dot = Paint();
+    final quiet = cs.outlineVariant.withValues(alpha: 0.7);
+    final grey = cs.onSurfaceVariant.withValues(alpha: 0.35);
+    for (final x in dotCentres(size.width, pitch)) {
+      col++;
+      final hr = x / size.width * range;
+      final curve = p(hr, f(hr)).dy;
+      final done = hours > 0 && hr <= hours;
+      final lit = [for (final y in rows) y + pitch / 2 > curve];
+      final top = lit.indexOf(true);
+      for (var k = 0; k < rows.length; k++) {
+        final stage = daniel
+            ? (dither ? danielDither(hr / range, col, k) : danielAt(hr / range))
+            : dither
+            ? ditherColor(hr, col, k)
+            : stageColorAt(hr);
+        dot.color = !lit[k]
+            ? (bands ? stage.withValues(alpha: 0.18) : quiet)
+            : !done
+            ? (bands ? stage.withValues(alpha: 0.3) : grey)
+            : k == top
+            ? stage
+            : stage.withValues(alpha: 0.7);
+        if (dither) {
+          // Solid, so overlapping pixel edges never show as a grid.
+          dot.color = Color.alphaBlend(dot.color, cs.surfaceContainerLow);
+          canvas.drawRect(
+            Rect.fromCenter(
+              center: Offset(x, rows[k]),
+              width: pitch + 0.5,
+              height: pitch + 0.5,
+            ),
+            dot,
+          );
+        } else {
+          canvas.drawCircle(Offset(x, rows[k]), r, dot);
+        }
+      }
+    }
+  }
+
+  /// The plot area, its corners slightly rounded. Fills are clipped to it;
+  /// the curves are not, so a line starting in a corner keeps its end.
+  static RRect _corners(Size size) =>
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(6));
+
+  /// The line chart: stage bands behind, the whole curve faint, and the
+  /// part already fasted in the bar's colours, blending across stages.
+  void _line(
+    Canvas canvas,
+    Size size,
+    Offset Function(double, double) p,
+    int n,
+    List<double> ys,
+  ) {
+    canvas.save();
+    canvas.clipRRect(_corners(size));
+    for (var i = 0; bands && !daniel && i < stages.length; i++) {
       final a = stages[i].startH, b = math.min(trackEnd(i), range);
       if (a >= range) break;
       canvas.drawRect(
@@ -506,7 +905,7 @@ class _ChartPainter extends CustomPainter {
           b / range * size.width,
           size.height,
         ),
-        Paint()..color = stages[i].color.withValues(alpha: 0.10),
+        Paint()..color = stages[i].color.withValues(alpha: 0.16),
       );
     }
 
@@ -517,6 +916,7 @@ class _ChartPainter extends CustomPainter {
       final y = size.height * g;
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
     }
+    canvas.restore();
 
     final all = Path()..moveTo(p(0, ys[0]).dx, p(0, ys[0]).dy);
     for (var i = 1; i <= n; i++) {
@@ -531,7 +931,7 @@ class _ChartPainter extends CustomPainter {
         ..color = cs.outline.withValues(alpha: 0.5),
     );
 
-    if (hours <= 0) return _mark(canvas, size, p);
+    if (hours <= 0) return;
     final now = math.min(hours, range);
     final steps = math.max(2, (n * now / range).ceil());
     final done = Path()..moveTo(0, size.height);
@@ -546,17 +946,39 @@ class _ChartPainter extends CustomPainter {
     done
       ..lineTo(end.dx, size.height)
       ..close();
-    canvas.drawPath(done, Paint()..color = cs.primary.withValues(alpha: 0.12));
+    final (colors, stops) = daniel
+        ? (
+            style == BarStyle.plain
+                ? [danielColor, danielColor]
+                : [danielLight, danielColor],
+            [0.0, 1.0],
+          )
+        : style == BarStyle.plain
+        ? _segments(range)
+        : trackGradient(range);
+    final rect = Offset.zero & size;
+    canvas.save();
+    canvas.clipRRect(_corners(size));
+    canvas.drawPath(
+      done,
+      Paint()
+        ..shader = LinearGradient(
+          colors: [for (final c in colors) c.withValues(alpha: 0.16)],
+          stops: stops,
+        ).createShader(rect),
+    );
+    canvas.restore();
     canvas.drawPath(
       line,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
         ..strokeJoin = StrokeJoin.round
-        ..color = cs.primary,
+        ..shader = LinearGradient(
+          colors: colors,
+          stops: stops,
+        ).createShader(rect),
     );
-    canvas.drawCircle(end, 3.5, Paint()..color = cs.primary);
-    _mark(canvas, size, p);
   }
 
   void _mark(Canvas canvas, Size size, Offset Function(double, double) p) {
@@ -582,6 +1004,19 @@ class _ChartPainter extends CustomPainter {
       );
   }
 
+  /// Hard-edged stage colours over [range] hours: the line changes colour
+  /// at each boundary instead of blending.
+  static (List<Color>, List<double>) _segments(double range) {
+    final colors = <Color>[], stops = <double>[];
+    for (var i = 0; i < stages.length && stages[i].startH < range; i++) {
+      final a = stages[i].startH / range;
+      final b = math.min(stageEnd(i), range) / range;
+      colors.addAll([stages[i].color, stages[i].color]);
+      stops.addAll([a, b]);
+    }
+    return (colors, stops);
+  }
+
   @override
   bool shouldRepaint(_ChartPainter o) =>
       o.hours != hours ||
@@ -590,7 +1025,10 @@ class _ChartPainter extends CustomPainter {
       o.f != f ||
       o.zeroBase != zeroBase ||
       o.bands != bands ||
-      o.at != at;
+      o.at != at ||
+      o.cb != cb ||
+      o.style != style ||
+      o.daniel != daniel;
 }
 
 /// A small outlined button naming the chart's other view.
@@ -628,8 +1066,9 @@ class _SwapPill extends StatelessWidget {
 }
 
 /// Past 72 hours: a dark red background that pulses, with WARNING written
-/// across it, behind all content. One slow cycle every two seconds; steady
-/// when the system asks for reduced motion.
+/// across it in slanted rows that scroll, each the other way from the one
+/// above, behind all content. One pulse every two seconds; still when the
+/// system asks for reduced motion.
 class WarningBackground extends StatefulWidget {
   const WarningBackground({super.key});
 
@@ -638,10 +1077,16 @@ class WarningBackground extends StatefulWidget {
 }
 
 class _WarningBackgroundState extends State<WarningBackground>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1000),
+  );
+
+  /// One word's width of scrolling, then round again.
+  late final _scroll = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 4),
   );
 
   @override
@@ -651,33 +1096,42 @@ class _WarningBackgroundState extends State<WarningBackground>
       _c
         ..stop()
         ..value = 0.5;
+      _scroll.stop();
     } else if (!_c.isAnimating) {
       _c.repeat(reverse: true);
+      _scroll.repeat();
     }
   }
 
   @override
   void dispose() {
     _c.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
     child: AnimatedBuilder(
-      animation: _c,
+      animation: Listenable.merge([_c, _scroll]),
       builder: (_, _) => CustomPaint(
         size: Size.infinite,
-        painter: _WarningPainter(Curves.easeInOut.transform(_c.value)),
+        painter: _WarningPainter(
+          Curves.easeInOut.transform(_c.value),
+          _scroll.value,
+        ),
       ),
     ),
   );
 }
 
 class _WarningPainter extends CustomPainter {
-  _WarningPainter(this.t);
+  _WarningPainter(this.t, this.scroll);
 
   final double t;
+
+  /// How far the rows have scrolled, 0 to 1 of a word's width.
+  final double scroll;
 
   static const _low = Color(0xFF110708);
   static const _high = Color(0xFF3A0D12);
@@ -707,8 +1161,9 @@ class _WarningPainter extends CustomPainter {
     final dx = tp.width + 40, dy = tp.height + 48;
     var row = 0;
     for (var y = -reach; y < reach; y += dy, row++) {
-      final shift = row.isEven ? 0.0 : dx / 2;
-      for (var x = -reach - shift; x < reach; x += dx) {
+      // Even rows run one way along the slant, odd rows the other.
+      final shift = row.isEven ? scroll * dx : dx / 2 - scroll * dx;
+      for (var x = -reach - dx + shift; x < reach; x += dx) {
         tp.paint(canvas, Offset(x, y));
       }
     }
@@ -716,7 +1171,7 @@ class _WarningPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_WarningPainter o) => o.t != t;
+  bool shouldRepaint(_WarningPainter o) => o.t != t || o.scroll != scroll;
 }
 
 /// Date then time, never later than now.
@@ -809,6 +1264,430 @@ class _WaitDialogState extends State<WaitDialog> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The Daniel fast's bar: days along it, filled up to now, the green
+/// deepening towards the goal. A pointer marks now.
+class DayTrack extends StatelessWidget {
+  const DayTrack({
+    super.key,
+    required this.hours,
+    required this.end,
+    this.height = 28,
+  });
+
+  final double hours;
+
+  /// Hours the bar spans.
+  final double end;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => CustomPaint(
+      size: Size(box.maxWidth, height + 22 + _DayPainter.top),
+      painter: _DayPainter(
+        hours,
+        end,
+        height,
+        Theme.of(context).colorScheme,
+        colourBlind,
+        barStyle,
+      ),
+    ),
+  );
+}
+
+class _DayPainter extends CustomPainter {
+  _DayPainter(
+    this.hours,
+    this.end,
+    this.h,
+    this.cs,
+    this.cb,
+    this.style, {
+    this.bare = false,
+  });
+
+  static const top = 10.0;
+
+  final double hours, end, h;
+  final ColorScheme cs;
+  final bool cb;
+  final BarStyle style;
+
+  /// Just the strip, as in the log.
+  final bool bare;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (!bare) canvas.translate(0, top);
+    final w = size.width;
+    double xAt(double hr) => hr.clamp(0.0, end) / end * w;
+    final r = bare ? h / 2 : h / 3;
+    final bar = RRect.fromLTRBR(0, 0, w, h, Radius.circular(r));
+    final now = xAt(hours);
+
+    // Ahead of now: the colour mixed with the background, so overlapping
+    // cells never show as a grid.
+    Color faint(Color c) =>
+        Color.alphaBlend(c.withValues(alpha: 0.28), cs.surface);
+
+    canvas.save();
+    canvas.clipRRect(bar);
+    switch (style) {
+      case BarStyle.dots:
+        final pitch = h / math.max(1, (h / 7).round());
+        final paint = Paint();
+        for (final x in dotCentres(w, pitch)) {
+          final c = danielAt(x / w);
+          paint.color = x <= now ? c : faint(c);
+          for (final y in dotCentres(h, pitch)) {
+            canvas.drawCircle(Offset(x, y), pitch * 0.42, paint);
+          }
+        }
+      case BarStyle.dithered:
+        final rows = math.max(1, (h / 3.5).round());
+        final px = h / rows;
+        final paint = Paint();
+        for (var c = 0; c * px < w; c++) {
+          final t = (c + 0.5) * px / w;
+          for (var k = 0; k < rows; k++) {
+            final col = danielDither(t, c, k);
+            paint.color = t * w <= now ? col : faint(col);
+            canvas.drawRect(
+              Rect.fromLTWH(c * px, k * px, px + 0.5, px + 0.5),
+              paint,
+            );
+          }
+        }
+      case BarStyle.plain:
+        canvas.drawRect(
+          Offset.zero & Size(w, h),
+          Paint()..color = faint(danielColor),
+        );
+        canvas.drawRect(
+          Rect.fromLTRB(0, 0, now, h),
+          Paint()..color = danielColor,
+        );
+      case BarStyle.gradient:
+        final rect = Offset.zero & Size(w, h);
+        canvas.drawRect(
+          rect,
+          Paint()
+            ..shader = LinearGradient(
+              colors: [faint(danielLight), faint(danielColor)],
+            ).createShader(rect),
+        );
+        canvas.drawRect(
+          Rect.fromLTRB(0, 0, now, h),
+          Paint()
+            ..shader = LinearGradient(colors: [danielLight, danielColor])
+                .createShader(rect),
+        );
+    }
+    canvas.restore();
+    if (bare) return;
+
+    // A cut at now, and a pointer above it.
+    if (hours > 0 && hours < end) {
+      final x = now.clamp(1.5, w - 1.5);
+      canvas.drawRRect(
+        RRect.fromLTRBR(x - 1.5, 0, x + 1.5, h, const Radius.circular(1.5)),
+        Paint()..color = cs.surface,
+      );
+    }
+    if (hours > 0) {
+      final px = now.clamp(6.0, w - 6.0);
+      canvas.drawPath(
+        Path()
+          ..moveTo(px - 6, -top)
+          ..lineTo(px + 6, -top)
+          ..lineTo(px, -2)
+          ..close(),
+        Paint()..color = cs.onSurface,
+      );
+    }
+
+    // Day marks each week.
+    final label = TextStyle(
+      fontSize: 11,
+      color: cs.onSurfaceVariant,
+      fontFeatures: tabular,
+    );
+    final days = (end / 24).round();
+    for (var d = 0; d <= days; d += 7) {
+      final tp = TextPainter(
+        text: TextSpan(text: d == 0 ? 'Day 0' : '$d', style: label),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final x = d == 0
+          ? 0.0
+          : math.min(xAt(d * 24.0) - tp.width / 2, w - tp.width);
+      tp.paint(canvas, Offset(x, h + 6));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DayPainter o) =>
+      o.hours != hours ||
+      o.end != end ||
+      o.h != h ||
+      o.cs != cs ||
+      o.cb != cb ||
+      o.style != style;
+}
+
+/// [text] (digits, colons and a point) drawn in [font], [height] tall. Every
+/// digit takes the same width, so the clock never shifts as it runs.
+class ClockText extends StatelessWidget {
+  const ClockText(
+    this.text, {
+    super.key,
+    required this.height,
+    required this.color,
+    required this.font,
+  });
+
+  final String text;
+  final double height;
+  final Color color;
+  final TimerFont font;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = _ClockPainter(text, height, color, font);
+    return Semantics(
+      label: text,
+      child: CustomPaint(size: Size(p.width, height), painter: p),
+    );
+  }
+}
+
+/// 5×7 dot glyphs, top row first.
+const _dotGlyphs = <String, List<String>>{
+  '0': [' ### ', '#   #', '#   #', '#   #', '#   #', '#   #', ' ### '],
+  '1': ['  #  ', ' ##  ', '  #  ', '  #  ', '  #  ', '  #  ', ' ### '],
+  '2': [' ### ', '#   #', '    #', '   # ', '  #  ', ' #   ', '#####'],
+  '3': ['#####', '   # ', '  #  ', '   # ', '    #', '#   #', ' ### '],
+  '4': ['   # ', '  ## ', ' # # ', '#  # ', '#####', '   # ', '   # '],
+  '5': ['#####', '#    ', '#### ', '    #', '    #', '#   #', ' ### '],
+  '6': ['  ## ', ' #   ', '#    ', '#### ', '#   #', '#   #', ' ### '],
+  '7': ['#####', '    #', '   # ', '  #  ', ' #   ', ' #   ', ' #   '],
+  '8': [' ### ', '#   #', '#   #', ' ### ', '#   #', '#   #', ' ### '],
+  '9': [' ### ', '#   #', '#   #', ' ####', '    #', '   # ', ' ##  '],
+  ':': [' ', ' ', '#', ' ', '#', ' ', ' '],
+  '.': [' ', ' ', ' ', ' ', ' ', ' ', '#'],
+};
+
+/// Segments lit for each digit: top, top right, bottom right, bottom,
+/// bottom left, top left, middle.
+const _segments = <String, String>{
+  '0': 'abcdef',
+  '1': 'bc',
+  '2': 'abged',
+  '3': 'abgcd',
+  '4': 'fgbc',
+  '5': 'afgcd',
+  '6': 'afgedc',
+  '7': 'abc',
+  '8': 'abcdefg',
+  '9': 'abcdfg',
+};
+
+class _ClockPainter extends CustomPainter {
+  _ClockPainter(this.text, this.h, this.color, this.font);
+
+  final String text;
+  final double h;
+  final Color color;
+  final TimerFont font;
+
+  double get _pitch => h / 7;
+
+  double _advance(String c) => switch (font) {
+    TimerFont.dots => (c == ':' || c == '.' ? 2 : 6) * _pitch,
+    _ => c == ':' || c == '.' ? h * 0.28 : h * 0.74,
+  };
+
+  double get width =>
+      text.split('').fold(0.0, (a, c) => a + _advance(c)) -
+      (font == TimerFont.dots ? _pitch : h * 0.08);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final on = Paint()..color = color;
+    final off = Paint()..color = color.withValues(alpha: 0.06);
+    var x = 0.0;
+    for (final c in text.split('')) {
+      if (font == TimerFont.dots) {
+        final g = _dotGlyphs[c];
+        if (g != null) {
+          for (var r = 0; r < 7; r++) {
+            for (var k = 0; k < g[r].length; k++) {
+              canvas.drawCircle(
+                Offset(x + (k + 0.5) * _pitch, (r + 0.5) * _pitch),
+                _pitch * 0.42,
+                g[r][k] == '#' ? on : off,
+              );
+            }
+          }
+        }
+      } else {
+        _segment(canvas, c, x, on, off);
+      }
+      x += _advance(c);
+    }
+  }
+
+  /// One seven-segment digit, or a colon or point, at [x].
+  void _segment(Canvas canvas, String c, double x, Paint on, Paint off) {
+    final t = h * 0.13, w = h * 0.64;
+    if (c == ':' || c == '.') {
+      final ys = c == ':' ? [h * 0.3, h * 0.7] : [h - t / 2];
+      for (final y in ys) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(center: Offset(x + t, y), width: t, height: t),
+            Radius.circular(t / 4),
+          ),
+          on,
+        );
+      }
+      return;
+    }
+    final lit = _segments[c] ?? '';
+    // A bevelled bar from (x1, y1) to (x2, y2), horizontal or vertical.
+    void bar(String id, double x1, double y1, double x2, double y2) {
+      final across = y1 == y2;
+      final g = t * 0.12;
+      final path = across
+          ? (Path()
+              ..moveTo(x1 + g, y1)
+              ..lineTo(x1 + g + t / 2, y1 - t / 2)
+              ..lineTo(x2 - g - t / 2, y1 - t / 2)
+              ..lineTo(x2 - g, y1)
+              ..lineTo(x2 - g - t / 2, y1 + t / 2)
+              ..lineTo(x1 + g + t / 2, y1 + t / 2)
+              ..close())
+          : (Path()
+              ..moveTo(x1, y1 + g)
+              ..lineTo(x1 + t / 2, y1 + g + t / 2)
+              ..lineTo(x1 + t / 2, y2 - g - t / 2)
+              ..lineTo(x1, y2 - g)
+              ..lineTo(x1 - t / 2, y2 - g - t / 2)
+              ..lineTo(x1 - t / 2, y1 + g + t / 2)
+              ..close());
+      canvas.drawPath(path, lit.contains(id) ? on : off);
+    }
+
+    final l = x + t / 2, r = x + w - t / 2;
+    final top = t / 2, mid = h / 2, bot = h - t / 2;
+    bar('a', l, top, r, top);
+    bar('g', l, mid, r, mid);
+    bar('d', l, bot, r, bot);
+    bar('f', l, top, l, mid);
+    bar('b', r, top, r, mid);
+    bar('e', l, mid, l, bot);
+    bar('c', r, mid, r, bot);
+  }
+
+  @override
+  bool shouldRepaint(_ClockPainter o) =>
+      o.text != text || o.h != h || o.color != color || o.font != font;
+}
+
+/// A button drawn like a stage tapped on the bar: a panel whose border
+/// glows in [color]. The glow breathes slowly; it holds still when the
+/// system asks for reduced motion.
+class GlowButton extends StatefulWidget {
+  const GlowButton({
+    super.key,
+    required this.label,
+    required this.color,
+    required this.onPressed,
+  });
+
+  final String label;
+  final Color color;
+  final VoidCallback onPressed;
+
+  @override
+  State<GlowButton> createState() => _GlowButtonState();
+}
+
+class _GlowButtonState extends State<GlowButton>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c
+        ..stop()
+        ..value = 1;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, child) {
+        final glow = 0.35 + 0.65 * Curves.easeInOut.transform(_c.value);
+        return Container(
+          decoration: BoxDecoration(
+            color: cs.surfaceContainerLow.withValues(alpha: panelAlpha),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: Color.lerp(cs.outlineVariant, widget.color, glow)!,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: widget.color.withValues(alpha: 0.45 * glow),
+                blurRadius: 20,
+                spreadRadius: 1,
+              ),
+            ],
+          ),
+          child: child,
+        );
+      },
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: widget.onPressed,
+          child: SizedBox(
+            height: 56,
+            child: Center(
+              child: Text(
+                widget.label,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: cs.onSurface,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

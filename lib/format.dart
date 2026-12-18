@@ -44,6 +44,13 @@ String clockFull(Duration d) {
   return days > 0 ? '${days}d $a$b' : '$a$b';
 }
 
+/// [clockFull] to the second: 1d 06:42:09.
+String clockSeconds(Duration d) {
+  final (a, _) = clock(d);
+  final days = d.isNegative ? 0 : d.inDays;
+  return days > 0 ? '${days}d $a' : a;
+}
+
 /// 42m, 18h 42m, 3d 4h.
 String short(Duration d) {
   if (d.isNegative) d = Duration.zero;

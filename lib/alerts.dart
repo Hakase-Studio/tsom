@@ -57,7 +57,7 @@ class Alerts {
   /// has not changed since the last call.
   Future<void> plan(Fast? f) async {
     if (!_ready) return;
-    final key = f == null ? '' : '${f.id} ${f.start} ${f.goal}';
+    final key = f == null ? '' : '${f.id} ${f.start} ${f.goal} ${f.preset}';
     if (key == _planned) return;
     _planned = key;
     try {
@@ -76,7 +76,8 @@ class Alerts {
         );
       }
 
-      for (var i = 1; i < stages.length; i++) {
+      // A Daniel fast eats vegetables: the fasting stages don't apply.
+      for (var i = 1; !f.daniel && i < stages.length; i++) {
         final st = stages[i];
         final h = st.startH.round();
         await at(i, f.start.add(Duration(hours: h)), st.name, switch (h) {

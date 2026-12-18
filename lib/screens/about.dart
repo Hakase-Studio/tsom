@@ -85,10 +85,7 @@ class DisclaimerPage extends StatelessWidget {
       ),
       SizedBox(height: 8),
       Label('No warranty'),
-      _Para(
-        'This app is free software under the GNU General Public License, '
-        'version 3. It is provided as is, without warranty of any kind.',
-      ),
+      _Para('This app is provided as is, without warranty of any kind.'),
       _Para(
         'Hakase Studio and the app\'s contributors are not liable for any '
         'harm, loss or damage arising from its use.',

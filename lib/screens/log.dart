@@ -12,9 +12,13 @@ import '../theme.dart';
 import '../widgets.dart';
 
 class LogScreen extends StatefulWidget {
-  const LogScreen({super.key, required this.state});
+  const LogScreen({super.key, required this.state, this.columns = 0});
 
   final AppState state;
+
+  /// Landscape: 2, the calendar, totals and stage hours beside the fasts,
+  /// filling the height given. 0 on phones: one scrolling page.
+  final int columns;
 
   @override
   State<LogScreen> createState() => _LogScreenState();
@@ -36,18 +40,25 @@ class _LogScreenState extends State<LogScreen> {
   List<Fast> get _all => [if (s.active != null) s.active!, ...s.history];
 
   /// Deepest stage reached by the end of [day], or null if no fast covers it.
-  int? _stageOn(DateTime day) {
+  /// The mark under a day: the furthest stage a fast reached that day, or
+  /// the Daniel fast's green.
+  Color? _markOn(DateTime day) {
     final dayEnd = DateTime(day.year, day.month, day.day + 1);
     final now = DateTime.now();
     int? best;
+    var daniel = false;
     for (final f in _all) {
       final end = f.end ?? now;
       if (!f.start.isBefore(dayEnd) || !end.isAfter(day)) continue;
+      if (f.daniel) {
+        daniel = true;
+        continue;
+      }
       final upTo = end.isBefore(dayEnd) ? end : dayEnd;
       final st = stageAt(upTo.difference(f.start).inMinutes / 60);
       best = best == null ? st : math.max(best, st);
     }
-    return best;
+    return best != null ? stages[best].color : (daniel ? danielColor : null);
   }
 
   @override
@@ -73,7 +84,8 @@ class _LogScreenState extends State<LogScreen> {
     );
     final now = DateTime.now();
     final perStage = List.filled(stages.length, 0.0);
-    for (final f in _allTime ? _all : shown) {
+    // A Daniel fast eats vegetables, so it spends no time in these stages.
+    for (final f in (_allTime ? _all : shown).where((f) => !f.daniel)) {
       final h = f.lengthAt(now).inMilliseconds / 3600000;
       final each = hoursPerStage(h);
       for (var i = 0; i < stages.length; i++) {
@@ -81,153 +93,208 @@ class _LogScreenState extends State<LogScreen> {
       }
     }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${months[_month.month - 1]} ${_month.year}',
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
-                  color: cs.onSurface,
-                ),
+    // The calendar and its totals, then the stage hours and the fasts.
+    final calendar = <Widget>[
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              '${months[_month.month - 1]} ${_month.year}',
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w500,
+                color: cs.onSurface,
               ),
             ),
-            IconButton(
-              tooltip: 'Previous month',
-              icon: const Icon(Icons.chevron_left),
-              onPressed: () => setState(() {
-                _month = DateTime(_month.year, _month.month - 1);
-                _day = null;
-              }),
-            ),
-            IconButton(
-              tooltip: 'Next month',
-              icon: const Icon(Icons.chevron_right),
-              onPressed: () => setState(() {
-                _month = DateTime(_month.year, _month.month + 1);
-                _day = null;
-              }),
-            ),
-            PopupMenuButton<String>(
-              tooltip: 'Data',
-              icon: const Icon(Icons.more_vert),
-              onSelected: (v) => v == 'export' ? _export() : _import(),
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'export', child: Text('Export CSV')),
-                PopupMenuItem(value: 'import', child: Text('Import CSV')),
-              ],
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        _calendar(context),
-        const SizedBox(height: 24),
-        Row(
-          children: [
-            _stat(context, 'Fasts', '${done.length}'),
-            _stat(context, 'Total', short(total)),
-            _stat(context, 'Longest', short(longest)),
-          ],
-        ),
-        if (_all.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              const Expanded(child: Label('Hours in each stage')),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: SegmentedButton<bool>(
-                  showSelectedIcon: false,
-                  style: const ButtonStyle(
-                    visualDensity: VisualDensity.compact,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  segments: [
-                    ButtonSegment(
-                      value: false,
-                      label: Text(_day == null ? 'Month' : 'Day'),
-                    ),
-                    const ButtonSegment(value: true, label: Text('Total')),
-                  ],
-                  selected: {_allTime},
-                  onSelectionChanged: (v) => setState(() => _allTime = v.first),
-                ),
-              ),
+          ),
+          IconButton(
+            tooltip: 'Previous month',
+            icon: const Icon(Icons.chevron_left),
+            onPressed: () => setState(() {
+              _month = DateTime(_month.year, _month.month - 1);
+              _day = null;
+            }),
+          ),
+          IconButton(
+            tooltip: 'Next month',
+            icon: const Icon(Icons.chevron_right),
+            onPressed: () => setState(() {
+              _month = DateTime(_month.year, _month.month + 1);
+              _day = null;
+            }),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'Data',
+            icon: const Icon(Icons.more_vert),
+            onSelected: (v) => v == 'export' ? _export() : _import(),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'export', child: Text('Export CSV')),
+              PopupMenuItem(value: 'import', child: Text('Import CSV')),
             ],
           ),
-          Panel(
-            child: Column(
-              children: [
-                if (!perStage.any((h) => h > 0))
-                  Text(
-                    'No fasts',
-                    style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
-                  )
-                else ...[
-                  StageBand(hours: perStage, height: 10),
-                  const SizedBox(height: 8),
-                ],
-                for (var i = 0; i < stages.length; i++)
-                  if (perStage[i] > 0)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: [
-                          Dot(stages[i].color),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              stages[i].name,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: cs.onSurface,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            _hours(perStage[i]),
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontFeatures: tabular,
-                              color: cs.onSurface,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-              ],
-            ),
-          ),
         ],
-        const SizedBox(height: 24),
-        Label(_day == null ? 'This month' : dateTime(_day!).split(',').first),
-        if (shown.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text(
-              'No fasts',
-              style: TextStyle(fontSize: 14, color: cs.outline),
-            ),
-          )
-        else
-          Panel(
-            padding: 4,
-            child: Column(
-              children: [
-                for (var i = 0; i < shown.length; i++) ...[
-                  if (i > 0) const Divider(indent: 12, endIndent: 12),
-                  _fastRow(context, shown[i]),
-                ],
-              ],
-            ),
+      ),
+      const SizedBox(height: 4),
+      // Over a moving background the days sit on a panel, as the rest of
+      // the log does, so they stay readable. Tight, to keep the log on
+      // one screen.
+      if (widget.state.busyBackground)
+        Container(
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 2),
+          decoration: BoxDecoration(
+            color: cs.surfaceContainerLow.withValues(alpha: panelAlpha),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: cs.outlineVariant),
           ),
+          child: _calendar(context),
+        )
+      else
+        _calendar(context),
+      const SizedBox(height: 16),
+      Row(
+        children: [
+          _stat(context, 'Fasts', '${done.length}'),
+          _stat(context, 'Total', short(total)),
+          _stat(context, 'Longest', short(longest)),
+        ],
+      ),
+    ];
+    final fasts = <Widget>[
+      if (_all.isNotEmpty) ...[
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            const Expanded(child: Label('Hours in each stage')),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: SegmentedButton<bool>(
+                showSelectedIcon: false,
+                style: const ButtonStyle(
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                segments: [
+                  ButtonSegment(
+                    value: false,
+                    label: Text(_day == null ? 'Month' : 'Day'),
+                  ),
+                  const ButtonSegment(value: true, label: Text('Total')),
+                ],
+                selected: {_allTime},
+                onSelectionChanged: (v) => setState(() => _allTime = v.first),
+              ),
+            ),
+          ],
+        ),
+        Panel(
+          child: Column(
+            children: [
+              if (!perStage.any((h) => h > 0))
+                Text(
+                  'No fasts',
+                  style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
+                )
+              else ...[
+                StageBand(hours: perStage, height: 10),
+                const SizedBox(height: 8),
+              ],
+              for (var i = 0; i < stages.length; i++)
+                if (perStage[i] > 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(
+                      children: [
+                        Dot(stages[i].color),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            stages[i].name,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 14, color: cs.onSurface),
+                          ),
+                        ),
+                        Text(
+                          _hours(perStage[i]),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontFeatures: tabular,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+            ],
+          ),
+        ),
+      ],
+    ];
+    final month = <Widget>[
+      Label(_day == null ? 'This month' : dateTime(_day!).split(',').first),
+      if (shown.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text(
+            'No fasts',
+            style: TextStyle(fontSize: 14, color: cs.outline),
+          ),
+        )
+      else
+        Panel(
+          padding: 4,
+          child: Column(
+            children: [
+              for (var i = 0; i < shown.length; i++) ...[
+                if (i > 0) const Divider(indent: 12, endIndent: 12),
+                _fastRow(context, shown[i]),
+              ],
+            ],
+          ),
+        ),
+    ];
+    Widget column(List<Widget> children) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+    if (widget.columns == 0) {
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        children: [
+          ...calendar,
+          if (fasts.isNotEmpty) const SizedBox(height: 16),
+          ...fasts,
+          const SizedBox(height: 16),
+          ...month,
+        ],
+      );
+    }
+    // Landscape: the calendar, totals and stage hours on the left; the
+    // fasts fill the right, scrolling only if there are many.
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            child: column([
+              ...calendar,
+              if (fasts.isNotEmpty) const SizedBox(height: 16),
+              ...fasts,
+            ]),
+          ),
+        ),
+        const SizedBox(width: 24),
+        Expanded(
+          child: column([
+            month.first,
+            Expanded(
+              child: SingleChildScrollView(
+                key: const Key('history'),
+                child: column(month.sublist(1)),
+              ),
+            ),
+          ]),
+        ),
       ],
     );
   }
@@ -270,34 +337,52 @@ class _LogScreenState extends State<LogScreen> {
     final days = DateTime(_month.year, _month.month + 1, 0).day;
     final today = _dayOf(DateTime.now());
     final cells = <Widget>[
-      for (final d in const ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
-        Center(
-          child: Text(d, style: TextStyle(fontSize: 12, color: cs.outline)),
-        ),
       for (var i = 0; i < lead; i++) const SizedBox.shrink(),
       for (var d = 1; d <= days; d++)
         _dayCell(context, DateTime(_month.year, _month.month, d), today),
     ];
-    // Cells stop growing taller than 52 on wide screens.
-    return LayoutBuilder(
-      builder: (context, box) {
-        final cell = (box.maxWidth - 6 * 4) / 7;
-        return GridView.count(
-          crossAxisCount: 7,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 4,
-          crossAxisSpacing: 4,
-          childAspectRatio: cell / math.min(cell / 1.15, 52),
-          children: cells,
-        );
-      },
+    // Short rows, so the month, its totals and its fasts fit on one
+    // phone screen.
+    return Column(
+      children: [
+        SizedBox(
+          height: 20,
+          child: Row(
+            children: [
+              for (final d in const ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      d,
+                      style: TextStyle(fontSize: 12, color: cs.outline),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        LayoutBuilder(
+          builder: (context, box) {
+            final cell = (box.maxWidth - 6 * 4) / 7;
+            return GridView.count(
+              crossAxisCount: 7,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 2,
+              crossAxisSpacing: 4,
+              childAspectRatio: cell / 32,
+              children: cells,
+            );
+          },
+        ),
+      ],
     );
   }
 
   Widget _dayCell(BuildContext context, DateTime day, DateTime today) {
     final cs = Theme.of(context).colorScheme;
-    final st = day.isAfter(today) ? null : _stageOn(day);
+    final mark = day.isAfter(today) ? null : _markOn(day);
     final selected = _day == day;
     return InkWell(
       borderRadius: BorderRadius.circular(8),
@@ -319,12 +404,12 @@ class _LogScreenState extends State<LogScreen> {
                 color: day.isAfter(today) ? cs.outline : cs.onSurface,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             Container(
               width: 20,
-              height: 4,
+              height: 3,
               decoration: BoxDecoration(
-                color: st == null ? Colors.transparent : stages[st].color,
+                color: mark ?? Colors.transparent,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -375,7 +460,7 @@ class _LogScreenState extends State<LogScreen> {
               ],
             ),
             const SizedBox(height: 8),
-            StageBand(hours: hoursPerStage(h)),
+            StageBand(hours: hoursPerStage(h), daniel: f.daniel),
             if (open) ...[
               const SizedBox(height: 12),
               Text(
@@ -384,18 +469,20 @@ class _LogScreenState extends State<LogScreen> {
               ),
               const SizedBox(height: 8),
               for (final (i, sh) in hoursPerStage(h).indexed)
-                if (sh > 0)
+                if (sh > 0 && !f.daniel)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       children: [
                         Dot(stages[i].color),
                         const SizedBox(width: 12),
-                        Text(
-                          stages[i].name,
-                          style: TextStyle(fontSize: 14, color: cs.onSurface),
+                        Expanded(
+                          child: Text(
+                            stages[i].name,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 14, color: cs.onSurface),
+                          ),
                         ),
-                        const Spacer(),
                         Text(
                           short(Duration(seconds: (sh * 3600).round())),
                           style: TextStyle(

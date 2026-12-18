@@ -4,13 +4,57 @@ import 'dart:ui';
 /// Use the colour-blind safe palette (Okabe-Ito). Set from AppState.
 bool colourBlind = false;
 
+/// How the stage bar, bands and charts are drawn.
+enum BarStyle {
+  /// Colours blend smoothly; charts are lines.
+  gradient,
+
+  /// Square pixels with no gaps; colours pass from one stage to the next
+  /// in an ordered dither pattern.
+  dithered,
+
+  /// Round dots, each in the exact colour of its stage.
+  dots,
+
+  /// Solid segments, one per stage, and plain line charts.
+  plain,
+}
+
+/// Set from AppState.
+BarStyle barStyle = BarStyle.gradient;
+
+/// How the timer's digits are drawn.
+enum TimerFont {
+  /// The app's own type.
+  standard,
+
+  /// Seven-segment digits, like a digital clock.
+  digital,
+
+  /// A 5×7 grid of the same round dots as the Dots style.
+  dots,
+}
+
+/// Set from AppState.
+TimerFont timerFont = TimerFont.standard;
+
 /// One stage of a water fast. Hours are typical onsets, not exact times.
 class Stage {
-  const Stage(this.name, this.startH, this.detail, this.standard, this.safe);
+  const Stage(
+    this.name,
+    this.startH,
+    this.detail,
+    this.standard,
+    this.safe,
+    this.benefit,
+  );
 
   final String name;
   final double startH;
   final String detail;
+
+  /// The good of being in this stage, shown while the stage is held down.
+  final String benefit;
   final Color standard;
   final Color safe;
 
@@ -25,6 +69,8 @@ const stages = <Stage>[
         'food is the main fuel; the extra is stored as glycogen and fat.',
     Color(0xFFB08A52),
     Color(0xFFE69F00),
+    'A good meal now carries you a long way. Protein and fibre in it mean '
+        'steadier energy and less hunger in the hours ahead.',
   ),
   Stage(
     'Glucose mode',
@@ -33,6 +79,8 @@ const stages = <Stage>[
         'glycogen to keep blood sugar steady.',
     Color(0xFFD08025),
     Color(0xFFF0E442),
+    'Blood sugar and insulin settle. With insulin down, the body can start '
+        'reaching for stored energy, and your gut gets a rest.',
   ),
   Stage(
     'Fat burning',
@@ -41,6 +89,8 @@ const stages = <Stage>[
         'the main fuel.',
     Color(0xFFD0563A),
     Color(0xFFD55E00),
+    'You are running on your own fat stores now. Many people notice '
+        'steadier energy and fewer cravings from here.',
   ),
   Stage(
     'Ketosis',
@@ -49,6 +99,8 @@ const stages = <Stage>[
         'glucose. Hunger often eases.',
     Color(0xFFB8456C),
     Color(0xFFCC79A7),
+    'Ketones are a clean, steady fuel for the brain. Many people report '
+        'clearer focus and calmer hunger, and insulin sensitivity improves.',
   ),
   Stage(
     'Autophagy',
@@ -57,6 +109,8 @@ const stages = <Stage>[
         'Ketones keep rising.',
     Color(0xFF2F9A8C),
     Color(0xFF009E73),
+    'Your cells are clearing out damaged parts and rebuilding. In studies, '
+        'autophagy is linked with healthy ageing.',
   ),
   Stage(
     'Growth hormone',
@@ -65,6 +119,8 @@ const stages = <Stage>[
         'fat is burned. Insulin is at its lowest.',
     Color(0xFF3B7BD4),
     Color(0xFF56B4E9),
+    'Growth hormone protects your muscle and supports repair, and markers '
+        'of inflammation often fall during longer fasts.',
   ),
   Stage(
     'Immune renewal',
@@ -73,6 +129,8 @@ const stages = <Stage>[
         'to replace them. Supervision is advised from here.',
     Color(0xFF5560CF),
     Color(0xFF0072B2),
+    'In studies of longer fasts, the immune system is refreshed: old white '
+        'blood cells are cleared and new ones made once you eat again.',
   ),
   Stage(
     'Fat adapted',
@@ -81,8 +139,14 @@ const stages = <Stage>[
         'spare muscle. Fast this long only under medical care.',
     Color(0xFF8E4FAE),
     Color(0xFF8C8C8C),
+    'Your body now runs smoothly on fat and ketones while sparing protein, '
+        'a stage few people ever reach.',
   ),
 ];
+
+/// The colour of the stage [hours] falls in, with no blending: dots take
+/// this, so each one matches the stage it sits in.
+Color stageColorAt(double hours) => stages[stageAt(hours)].color;
 
 int stageAt(double hours) {
   var i = 0;
@@ -120,16 +184,19 @@ const blendZone = 0.25;
 
 double _len(int i) => trackEnd(i) - stages[i].startH;
 
-/// The bar's colour [hours] into a fast, blending across stage boundaries.
-Color trackColor(double hours) {
+/// The two stage colours [hours] into a fast sits between, and how far it
+/// is from the first to the second (0 to 1). [zone] is the share of the
+/// shorter neighbouring stage, each side of a boundary, that the blend
+/// covers.
+(Color, Color, double) trackBlend(double hours, {double zone = blendZone}) {
   final n = stages.length;
   final h = hours.clamp(0.0, trackHours);
   final i = stageAt(h);
   final start = stages[i].startH, end = trackEnd(i);
   if (i > 0) {
-    final half = blendZone * math.min(_len(i - 1), _len(i));
+    final half = zone * math.min(_len(i - 1), _len(i));
     if (h < start + half) {
-      return _mix(
+      return (
         stages[i - 1].color,
         stages[i].color,
         (h - (start - half)) / (2 * half),
@@ -137,17 +204,54 @@ Color trackColor(double hours) {
     }
   }
   if (i < n - 1) {
-    final half = blendZone * math.min(_len(i), _len(i + 1));
+    final half = zone * math.min(_len(i), _len(i + 1));
     if (h > end - half) {
-      return _mix(
+      return (
         stages[i].color,
         stages[i + 1].color,
         (h - (end - half)) / (2 * half),
       );
     }
   }
-  return stages[i].color;
+  return (stages[i].color, stages[i].color, 0);
 }
+
+/// The bar's colour [hours] into a fast, blending across stage boundaries.
+Color trackColor(double hours) {
+  final (a, b, t) = trackBlend(hours);
+  return t <= 0 ? a : _mix(a, b, t);
+}
+
+/// 4 x 4 ordered (Bayer) dither thresholds, 0 to 1.
+const _bayer = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+];
+
+/// The colour of the pixel in column [x], row [y], [hours] into a fast,
+/// for the dithered style. Each stage is solid at its middle and dithers
+/// into its neighbours across the half on either side, so the bar passes
+/// from one colour to the next with no in-between shades.
+Color ditherColor(double hours, int x, int y) {
+  final (a, b, t) = trackBlend(hours, zone: 0.5);
+  return t > (_bayer[y % 4][x % 4] + 0.5) / 16 ? b : a;
+}
+
+/// The Daniel fast's colour: leaf green, or Okabe-Ito bluish green.
+Color get danielColor =>
+    colourBlind ? const Color(0xFF009E73) : const Color(0xFF5E9F3A);
+
+/// The pale end of the Daniel fast's bar.
+Color get danielLight => _mix(danielColor, const Color(0xFFF2F0D8), 0.55);
+
+/// The Daniel fast's colour [t] (0 to 1) of the way along its bar.
+Color danielAt(double t) => _mix(danielLight, danielColor, t.clamp(0.0, 1.0));
+
+/// The Daniel fast's colour dithered, [t] of the way from pale to deep.
+Color danielDither(double t, int x, int y) =>
+    t > (_bayer[y % 4][x % 4] + 0.5) / 16 ? danielColor : danielLight;
 
 /// Mixes in OKLab, a perceptual colour space: blends stay bright and never
 /// pass through a hue that is not in either colour.
