@@ -1,3 +1,4 @@
+import 'l10n/l10n.dart';
 import 'model.dart';
 
 /// One file holds both fasts and settings:
@@ -53,14 +54,14 @@ class CsvData {
 
 CsvData parseCsv(String text) {
   final rows = _rows(text.replaceFirst('﻿', ''));
-  if (rows.isEmpty) throw const FormatException('Empty file');
+  if (rows.isEmpty) throw FormatException(deviceL.csvEmpty);
   final head = rows.first.map((c) => c.trim().toLowerCase()).toList();
   int col(String n) => head.indexOf(n);
   final iType = col('type'), iStart = col('start'), iEnd = col('end');
   final iGoal = col('goal_hours'), iPreset = col('preset');
   final iKey = col('key'), iValue = col('value');
   if (iType < 0 || iStart < 0) {
-    throw const FormatException('Not a fasting export');
+    throw FormatException(deviceL.csvNotExport);
   }
   String at(List<String> r, int i) => i >= 0 && i < r.length ? r[i].trim() : '';
 

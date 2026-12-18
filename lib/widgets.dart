@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'l10n/l10n.dart';
 import 'stages.dart';
 import 'theme.dart';
 
@@ -297,7 +298,10 @@ class _TrackPainter extends CustomPainter {
     for (final i in [0, 4, 1, 2, 3, 5, 6, 7]) {
       if (i >= n || stages[i].startH >= end) continue;
       final tp = TextPainter(
-        text: TextSpan(text: '${stages[i].startH.round()}h', style: label),
+        text: TextSpan(
+          text: deviceL.durationHours('${stages[i].startH.round()}'),
+          style: label,
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       final x = math.min(left(i), w - tp.width);
@@ -588,6 +592,7 @@ class _MiniChartState extends State<MiniChart> {
 
   Widget _body(BuildContext context, bool axis, bool stretch) {
     final w = widget;
+    final l = L.of(context);
     final cs = Theme.of(context).colorScheme;
     final at = _at;
     final graph = LayoutBuilder(
@@ -663,11 +668,13 @@ class _MiniChartState extends State<MiniChart> {
                 ),
                 const SizedBox(width: 6),
                 _Fixed(
-                  'at 000h 00m',
+                  l.chartAt(l.durationHoursMinutes('000', '00')),
                   Text(
                     at == null
                         ? ''
-                        : 'at ${w.daniel ? _dayLabel(at) : _hourLabel(at)}',
+                        : l.chartAt(
+                            w.daniel ? _dayLabel(l, at) : _hourLabel(l, at),
+                          ),
                     style: TextStyle(
                       fontSize: 12,
                       fontFeatures: tabular,
@@ -689,14 +696,14 @@ class _MiniChartState extends State<MiniChart> {
             Row(
               children: [
                 Text(
-                  w.daniel ? 'Day 0' : '0h',
+                  w.daniel ? l.dayNumber(0) : l.durationHours('0'),
                   style: TextStyle(fontSize: 11, color: cs.outline),
                 ),
                 const Spacer(),
                 Text(
                   w.daniel
-                      ? 'Day ${(w.range / 24).round()}'
-                      : '${w.range.round()}h',
+                      ? l.dayNumber((w.range / 24).round())
+                      : l.durationHours('${w.range.round()}'),
                   style: TextStyle(fontSize: 11, color: cs.outline),
                 ),
               ],
@@ -718,16 +725,18 @@ class _MiniChartState extends State<MiniChart> {
   }
 
   /// Day 3, 14h.
-  static String _dayLabel(double h) {
+  static String _dayLabel(L l, double h) {
     final d = (h / 24).floor(), r = (h - d * 24).round();
-    return r == 0 || r == 24 ? 'day ${(h / 24).round()}' : 'day $d, ${r}h';
+    return r == 0 || r == 24
+        ? l.chartDay((h / 24).round())
+        : l.chartDayHours(d, '$r');
   }
 
-  static String _hourLabel(double h) {
+  static String _hourLabel(L l, double h) {
     final m = (h * 60).round();
-    if (m < 60) return '${m}m';
-    if (m % 60 == 0 || h >= 24) return '${(m / 60).round()}h';
-    return '${m ~/ 60}h ${m % 60}m';
+    if (m < 60) return l.durationMinutes('$m');
+    if (m % 60 == 0 || h >= 24) return l.durationHours('${(m / 60).round()}');
+    return l.durationHoursMinutes('${m ~/ 60}', '${m % 60}');
   }
 }
 
@@ -1070,7 +1079,7 @@ class _SwapPill extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
-      label: 'Show $text',
+      label: L.of(context).chartShow(text),
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -1171,7 +1180,7 @@ class _WarningPainter extends CustomPainter {
     );
     final tp = TextPainter(
       text: TextSpan(
-        text: 'WARNING',
+        text: deviceL.warningWord,
         style: TextStyle(
           fontSize: 28,
           fontWeight: FontWeight.w600,
@@ -1261,6 +1270,7 @@ class _WaitDialogState extends State<WaitDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     return PopScope(
       canPop: widget.cancel,
       child: AlertDialog(
@@ -1277,14 +1287,14 @@ class _WaitDialogState extends State<WaitDialog> {
                       ? null
                       : () => Navigator.pop(context, true),
                   child: Text(
-                    _wait > 0 ? 'I understand ($_wait)' : 'I understand',
+                    _wait > 0 ? l.waitUnderstandCount(_wait) : l.waitUnderstand,
                   ),
                 ),
                 if (widget.cancel) ...[
                   const SizedBox(height: 8),
                   OutlinedButton(
                     onPressed: () => Navigator.pop(context, false),
-                    child: const Text('Cancel'),
+                    child: Text(l.cancel),
                   ),
                 ],
               ],
@@ -1448,7 +1458,10 @@ class _DayPainter extends CustomPainter {
     final days = (end / 24).round();
     for (var d = 0; d <= days; d += 7) {
       final tp = TextPainter(
-        text: TextSpan(text: d == 0 ? 'Day 0' : '$d', style: label),
+        text: TextSpan(
+          text: d == 0 ? deviceL.dayNumber(0) : '$d',
+          style: label,
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       final x = d == 0

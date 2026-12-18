@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import 'l10n/l10n.dart';
 import 'model.dart';
 import 'stages.dart';
 
@@ -18,7 +19,7 @@ class Alerts {
   static NotificationDetails _details(String body) => NotificationDetails(
     android: AndroidNotificationDetails(
       'stages',
-      'Stages and goal',
+      deviceL.notifyChannel,
       icon: 'ic_stat_fast',
       styleInformation: BigTextStyleInformation(body),
     ),
@@ -64,6 +65,7 @@ class Alerts {
       await _n.cancelAll();
       if (f == null) return;
       final now = DateTime.now();
+      final l = deviceL;
       Future<void> at(int id, DateTime t, String title, String body) async {
         if (!t.isAfter(now)) return;
         await _n.zonedSchedule(
@@ -78,18 +80,20 @@ class Alerts {
 
       // A Daniel fast eats vegetables: the fasting stages don't apply.
       for (var i = 1; !f.daniel && i < stages.length; i++) {
-        final st = stages[i];
-        final h = st.startH.round();
-        await at(i, f.start.add(Duration(hours: h)), st.name, switch (h) {
-          >= 72 =>
-            '$h hours. Drink water and replenish electrolytes. '
-                'Fasting this long should be supervised.',
-          >= 24 => '$h hours. Drink water and replenish electrolytes.',
-          _ => '$h hours',
-        });
+        final h = stages[i].startH.round();
+        await at(
+          i,
+          f.start.add(Duration(hours: h)),
+          stageName(l, i),
+          switch (h) {
+            >= 72 => l.notifyStageLong(h),
+            >= 24 => l.notifyStageDay(h),
+            _ => l.notifyStage(h),
+          },
+        );
       }
       if (f.goal != null) {
-        await at(100, f.start.add(f.goal!), 'Goal reached', '');
+        await at(100, f.start.add(f.goal!), l.notifyGoalReached, '');
       }
     } catch (e) {
       debugPrint('alerts: $e');

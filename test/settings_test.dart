@@ -1,3 +1,4 @@
+import 'package:fasting/l10n/app_localizations.dart';
 import 'package:fasting/model.dart';
 import 'package:fasting/screens/settings.dart';
 import 'package:fasting/state.dart';
@@ -10,7 +11,12 @@ void main() {
     t.view.physicalSize = const Size(412, 3000);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(home: SettingsPage(state: s)));
+    await t.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: L.localizationsDelegates,
+        home: SettingsPage(state: s),
+      ),
+    );
   }
 
   Fast fast(int hours, {String preset = 'three'}) => Fast(

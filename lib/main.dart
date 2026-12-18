@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'eggs.dart';
+import 'l10n/app_localizations.dart';
 import 'model.dart';
 import 'screens/body.dart';
 import 'screens/log.dart';
@@ -40,6 +41,9 @@ class FastApp extends StatelessWidget {
       return MaterialApp(
         title: 'Tsom',
         debugShowCheckedModeBanner: false,
+        // The phone's language when Tsom has it, English otherwise.
+        localizationsDelegates: L.localizationsDelegates,
+        supportedLocales: L.supportedLocales,
         theme: buildTheme(Brightness.light, seed: seed),
         darkTheme: buildTheme(Brightness.dark, seed: seed),
         // Past 72 hours the app goes dark behind the red warning.
@@ -89,14 +93,12 @@ class _ShellState extends State<Shell> {
     final e = widget.state.justUnlocked.value;
     if (e == null || !mounted) return;
     widget.state.justUnlocked.value = null;
-    final why = e == Egg.hourglass
-        ? 'You held a fast for 72 hours'
-        : 'You completed even to even, until evening and three days';
+    final l = L.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 8),
         content: Text(
-          '$why and unlocked a hidden background. Change it in Settings.',
+          e == Egg.hourglass ? l.unlockedHourglass : l.unlockedPurely,
         ),
       ),
     );
@@ -113,13 +115,13 @@ class _ShellState extends State<Shell> {
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (_) => const WaitDialog(
-          title: 'Estimates only',
-          text:
-              'Figures in this app are estimates, not medical advice. '
-              'Talk to a doctor before fasting, especially if you are '
-              'pregnant, diabetic, underweight or take medication.',
-        ),
+        builder: (context) {
+          final l = L.of(context);
+          return WaitDialog(
+            title: l.disclaimerDialogTitle,
+            text: l.disclaimerDialogText,
+          );
+        },
       );
       await widget.state.acceptDisclaimer();
       _asking = false;
@@ -175,10 +177,11 @@ class _ShellState extends State<Shell> {
       if (i == 2) _bodyShown();
     }
 
-    const icons = [
-      (Icons.timer_outlined, Icons.timer, 'Fast'),
-      (Icons.calendar_month_outlined, Icons.calendar_month, 'Log'),
-      (Icons.monitor_weight_outlined, Icons.monitor_weight, 'Body'),
+    final l = L.of(context);
+    final icons = [
+      (Icons.timer_outlined, Icons.timer, l.tabFast),
+      (Icons.calendar_month_outlined, Icons.calendar_month, l.tabLog),
+      (Icons.monitor_weight_outlined, Icons.monitor_weight, l.tabBody),
     ];
     final Widget body;
     if (wide) {

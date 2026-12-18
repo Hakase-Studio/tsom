@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 
 import 'alerts.dart';
 import 'csv.dart';
+import 'l10n/l10n.dart';
 import 'model.dart';
 import 'stages.dart';
 
@@ -255,13 +256,13 @@ class AppState extends ChangeNotifier {
   }
 
   /// Moves the running fast's start, replacing the old one. Returns why it
-  /// was refused, or null.
-  Future<String?> setStart(DateTime at) async {
+  /// was refused, in [l]'s language, or null.
+  Future<String?> setStart(DateTime at, L l) async {
     final f = active;
     if (f == null) return null;
-    if (at.isAfter(DateTime.now())) return 'Start can\'t be in the future';
+    if (at.isAfter(DateTime.now())) return l.errorStartFuture;
     for (final o in history) {
-      if (at.isBefore(o.end!)) return 'Overlaps an earlier fast';
+      if (at.isBefore(o.end!)) return l.errorOverlapsEarlier;
     }
     // A moved start no longer counts towards the eggs.
     _clean = null;
@@ -279,15 +280,16 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  /// Changes a finished fast's times. Returns why it was refused, or null.
-  Future<String?> editFast(Fast f, DateTime start, DateTime end) async {
-    if (!end.isAfter(start)) return 'End must be after start';
-    if (end.isAfter(DateTime.now())) return 'End can\'t be in the future';
+  /// Changes a finished fast's times. Returns why it was refused, in [l]'s
+  /// language, or null.
+  Future<String?> editFast(Fast f, DateTime start, DateTime end, L l) async {
+    if (!end.isAfter(start)) return l.errorEndBeforeStart;
+    if (end.isAfter(DateTime.now())) return l.errorEndFuture;
     final now = DateTime.now();
     for (final o in [?active, ...history]) {
       if (o.id == f.id) continue;
       if (start.isBefore(o.end ?? now) && o.start.isBefore(end)) {
-        return 'Overlaps another fast';
+        return l.errorOverlapsAnother;
       }
     }
     await _db.update(

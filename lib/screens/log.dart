@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../format.dart';
+import '../l10n/l10n.dart';
 import '../model.dart';
 import '../stages.dart';
 import '../state.dart';
@@ -64,6 +65,7 @@ class _LogScreenState extends State<LogScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final inMonth = _all.where((f) {
       final next = DateTime(_month.year, _month.month + 1);
       return f.start.isBefore(next) &&
@@ -99,7 +101,7 @@ class _LogScreenState extends State<LogScreen> {
         children: [
           Expanded(
             child: Text(
-              '${months[_month.month - 1]} ${_month.year}',
+              monthYear(_month),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 20,
@@ -109,7 +111,7 @@ class _LogScreenState extends State<LogScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Previous month',
+            tooltip: l.logPreviousMonth,
             icon: const Icon(Icons.chevron_left),
             onPressed: () => setState(() {
               _month = DateTime(_month.year, _month.month - 1);
@@ -117,7 +119,7 @@ class _LogScreenState extends State<LogScreen> {
             }),
           ),
           IconButton(
-            tooltip: 'Next month',
+            tooltip: l.logNextMonth,
             icon: const Icon(Icons.chevron_right),
             onPressed: () => setState(() {
               _month = DateTime(_month.year, _month.month + 1);
@@ -125,12 +127,12 @@ class _LogScreenState extends State<LogScreen> {
             }),
           ),
           PopupMenuButton<String>(
-            tooltip: 'Data',
+            tooltip: l.logData,
             icon: const Icon(Icons.more_vert),
             onSelected: (v) => v == 'export' ? _export() : _import(),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'export', child: Text('Export CSV')),
-              PopupMenuItem(value: 'import', child: Text('Import CSV')),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'export', child: Text(l.logExport)),
+              PopupMenuItem(value: 'import', child: Text(l.logImport)),
             ],
           ),
         ],
@@ -154,9 +156,9 @@ class _LogScreenState extends State<LogScreen> {
       const SizedBox(height: 16),
       Row(
         children: [
-          _stat(context, 'Fasts', '${done.length}'),
-          _stat(context, 'Total', short(total)),
-          _stat(context, 'Longest', short(longest)),
+          _stat(context, l.logFasts, '${done.length}'),
+          _stat(context, l.logTotal, short(total)),
+          _stat(context, l.logLongest, short(longest)),
         ],
       ),
     ];
@@ -165,7 +167,7 @@ class _LogScreenState extends State<LogScreen> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            const Expanded(child: Label('Hours in each stage')),
+            Expanded(child: Label(l.logStageHours)),
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: SegmentedButton<bool>(
@@ -177,9 +179,9 @@ class _LogScreenState extends State<LogScreen> {
                 segments: [
                   ButtonSegment(
                     value: false,
-                    label: Text(_day == null ? 'Month' : 'Day'),
+                    label: Text(_day == null ? l.logMonth : l.logDay),
                   ),
-                  const ButtonSegment(value: true, label: Text('Total')),
+                  ButtonSegment(value: true, label: Text(l.logAllTime)),
                 ],
                 selected: {_allTime},
                 onSelectionChanged: (v) => setState(() => _allTime = v.first),
@@ -192,7 +194,7 @@ class _LogScreenState extends State<LogScreen> {
             children: [
               if (!perStage.any((h) => h > 0))
                 Text(
-                  'No fasts',
+                  l.logNoFasts,
                   style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
                 )
               else ...[
@@ -209,13 +211,13 @@ class _LogScreenState extends State<LogScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            stages[i].name,
+                            stageName(l, i),
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 14, color: cs.onSurface),
                           ),
                         ),
                         Text(
-                          _hours(perStage[i]),
+                          _hours(l, perStage[i]),
                           style: TextStyle(
                             fontSize: 14,
                             fontFeatures: tabular,
@@ -231,12 +233,12 @@ class _LogScreenState extends State<LogScreen> {
       ],
     ];
     final month = <Widget>[
-      Label(_day == null ? 'This month' : dateTime(_day!).split(',').first),
+      Label(_day == null ? l.logThisMonth : date(_day!)),
       if (shown.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Text(
-            'No fasts',
+            l.logNoFasts,
             style: TextStyle(fontSize: 14, color: cs.outline),
           ),
         )
@@ -300,9 +302,12 @@ class _LogScreenState extends State<LogScreen> {
   }
 
   /// Total hours, like 126h 30m.
-  static String _hours(double h) {
+  static String _hours(L l, double h) {
     final m = (h * 60).round();
-    return '${thousands(m ~/ 60)}h ${(m % 60).toString().padLeft(2, '0')}m';
+    return l.durationHoursMinutes(
+      thousands(m ~/ 60),
+      (m % 60).toString().padLeft(2, '0'),
+    );
   }
 
   Widget _stat(BuildContext context, String label, String value) {
@@ -349,7 +354,7 @@ class _LogScreenState extends State<LogScreen> {
           height: 20,
           child: Row(
             children: [
-              for (final d in const ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
+              for (final d in weekdayInitials())
                 Expanded(
                   child: Center(
                     child: Text(
@@ -421,6 +426,7 @@ class _LogScreenState extends State<LogScreen> {
 
   Widget _fastRow(BuildContext context, Fast f) {
     final cs = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final running = f.end == null;
     final len = f.lengthAt(DateTime.now());
     final h = len.inMilliseconds / 3600000;
@@ -448,7 +454,7 @@ class _LogScreenState extends State<LogScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    running ? 'Running' : preset.name,
+                    running ? l.logRunning : preset.name(l),
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
                   ),
@@ -464,7 +470,10 @@ class _LogScreenState extends State<LogScreen> {
             if (open) ...[
               const SizedBox(height: 12),
               Text(
-                '${dateTime(f.start)} – ${running ? 'now' : dateTime(f.end!)}',
+                l.logFrom(
+                  dateTime(f.start),
+                  running ? l.logNow : dateTime(f.end!),
+                ),
                 style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
               ),
               const SizedBox(height: 8),
@@ -478,7 +487,7 @@ class _LogScreenState extends State<LogScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            stages[i].name,
+                            stageName(l, i),
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 14, color: cs.onSurface),
                           ),
@@ -500,12 +509,12 @@ class _LogScreenState extends State<LogScreen> {
                   children: [
                     TextButton(
                       onPressed: () => _edit(f),
-                      child: const Text('Edit'),
+                      child: Text(l.logEdit),
                     ),
                     TextButton(
                       style: TextButton.styleFrom(foregroundColor: cs.error),
                       onPressed: () => _delete(f),
-                      child: const Text('Delete'),
+                      child: Text(l.logDelete),
                     ),
                   ],
                 ),
@@ -525,6 +534,7 @@ class _LogScreenState extends State<LogScreen> {
       builder: (c) => StatefulBuilder(
         builder: (c, set) {
           final cs = Theme.of(c).colorScheme;
+          final l = L.of(c);
           Widget row(String label, DateTime t, ValueChanged<DateTime> to) =>
               InkWell(
                 borderRadius: BorderRadius.circular(8),
@@ -546,13 +556,13 @@ class _LogScreenState extends State<LogScreen> {
                 ),
               );
           return AlertDialog(
-            title: const Text('Edit fast'),
+            title: Text(l.logEditTitle),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                row('Start', start, (v) => start = v),
-                row('End', end, (v) => end = v),
+                row(l.logStart, start, (v) => start = v),
+                row(l.logEnd, end, (v) => end = v),
                 Text(
                   error ?? short(end.difference(start)),
                   style: TextStyle(
@@ -565,18 +575,18 @@ class _LogScreenState extends State<LogScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(c),
-                child: const Text('Cancel'),
+                child: Text(l.cancel),
               ),
               TextButton(
                 onPressed: () async {
-                  final e = await s.editFast(f, start, end);
+                  final e = await s.editFast(f, start, end, l);
                   if (e == null) {
                     if (c.mounted) Navigator.pop(c);
                   } else {
                     set(() => error = e);
                   }
                 },
-                child: const Text('Save'),
+                child: Text(l.save),
               ),
             ],
           );
@@ -586,19 +596,22 @@ class _LogScreenState extends State<LogScreen> {
   }
 
   Future<void> _delete(Fast f) async {
+    final l = L.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Delete this fast?'),
-        content: Text('${short(f.lengthAt(f.end!))}, ${dateTime(f.start)}'),
+        title: Text(l.logDeleteTitle),
+        content: Text(
+          l.logDeleteText(short(f.lengthAt(f.end!)), dateTime(f.start)),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Delete'),
+            child: Text(l.logDelete),
           ),
         ],
       ),
@@ -612,6 +625,7 @@ class _LogScreenState extends State<LogScreen> {
   }
 
   Future<void> _export() async {
+    final l = L.of(context);
     final now = DateTime.now();
     final name =
         'fasts-${now.year}-${now.month.toString().padLeft(2, '0')}-'
@@ -622,13 +636,14 @@ class _LogScreenState extends State<LogScreen> {
         bytes: utf8.encode(s.exportCsv()),
         mimeType: 'text/csv',
       );
-      if (uri != null) _say('Exported');
+      if (uri != null) _say(l.logExported);
     } catch (e) {
-      _say('Export failed');
+      _say(l.logExportFailed);
     }
   }
 
   Future<void> _import() async {
+    final l = L.of(context);
     try {
       final file = await FilePicker.pickFile();
       if (file == null) return;
@@ -636,13 +651,13 @@ class _LogScreenState extends State<LogScreen> {
       final (added, skipped) = await s.importCsv(text);
       _say(
         skipped == 0
-            ? 'Imported $added ${added == 1 ? 'fast' : 'fasts'}'
-            : 'Imported $added, skipped $skipped',
+            ? l.logImported(added)
+            : l.logImportedSkipped(added, skipped),
       );
     } on FormatException catch (e) {
       _say(e.message);
     } catch (_) {
-      _say('Import failed');
+      _say(l.logImportFailed);
     }
   }
 }

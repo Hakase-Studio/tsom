@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/l10n.dart';
 import '../theme.dart';
 
 /// A short page of plain text sections.
@@ -51,47 +52,25 @@ class DisclaimerPage extends StatelessWidget {
   const DisclaimerPage({super.key});
 
   @override
-  Widget build(BuildContext context) => const _Page(
-    title: 'Disclaimer',
-    children: [
-      Label('Not medical advice'),
-      _Para(
-        'This app does not give medical advice. Stages, charts and figures '
-        'are estimates based on published research and on what you enter. '
-        'They may not be right for you.',
-      ),
-      _Para(
-        'Talk to a doctor before fasting, and stop if you feel faint, '
-        'confused or unwell. Fasting longer than 72 hours should be '
-        'supervised.',
-      ),
-      _Para(
-        'Do not fast if you are pregnant or breastfeeding, under 18, have '
-        'diabetes or take insulin or other glucose-lowering medication, or '
-        'have had an eating disorder, unless a doctor supervises it.',
-      ),
-      _Para(
-        'After a fast of three days or more, start with small, light meals. '
-        'Eating normally straight away can be dangerous (refeeding '
-        'syndrome).',
-      ),
-      _Para(
-        'Operating machinery or lifting heavy objects is not recommended '
-        'during a prolonged fast.',
-      ),
-      _Para(
-        'Fasting can affect how some medications work. If you take any, '
-        'check with your doctor or pharmacist first.',
-      ),
-      SizedBox(height: 8),
-      Label('No warranty'),
-      _Para('This app is provided as is, without warranty of any kind.'),
-      _Para(
-        'Hakase Studio and the app\'s contributors are not liable for any '
-        'harm, loss or damage arising from its use.',
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return _Page(
+      title: l.settingsDisclaimer,
+      children: [
+        Label(l.aboutNotMedicalAdvice),
+        _Para(l.aboutEstimates),
+        _Para(l.aboutTalkToDoctor),
+        _Para(l.aboutDoNotFast),
+        _Para(l.aboutRefeeding),
+        _Para(l.aboutMachinery),
+        _Para(l.aboutMedications),
+        const SizedBox(height: 8),
+        Label(l.aboutNoWarranty),
+        _Para(l.aboutAsIs),
+        _Para(l.aboutNotLiable),
+      ],
+    );
+  }
 }
 
 /// The version in pubspec.yaml, without the build number. A test keeps the
@@ -115,22 +94,16 @@ class StudioPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = L.of(context);
     return _Page(
       title: 'Hakase Studio',
       children: [
-        const _Para(
-          'Made by Hakase Studio. Free and open source under the GNU '
-          'General Public License, version 3. We welcome pull requests.',
-        ),
+        _Para(l.aboutMadeBy),
         const SizedBox(height: 8),
-        const Label('Your data'),
-        const _Para(
-          'This app collects no data at all. It has no internet access, no '
-          'accounts, no analytics and no ads. All data is saved in a small local '
-          'database which can be exported by the user.',
-        ),
+        Label(l.aboutYourData),
+        _Para(l.aboutNoData),
         const SizedBox(height: 8),
-        const Label('Open source libraries'),
+        Label(l.aboutLibraries),
         for (final (name, licence) in _libraries)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
@@ -154,11 +127,11 @@ class StudioPage extends StatelessWidget {
           child: TextButton(
             style: TextButton.styleFrom(padding: EdgeInsets.zero),
             onPressed: () => showLicensePage(context: context),
-            child: const Text('All licences'),
+            child: Text(l.aboutAllLicences),
           ),
         ),
         const SizedBox(height: 16),
-        const Label('Check out our other apps!'),
+        Label(l.aboutOtherApps),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(

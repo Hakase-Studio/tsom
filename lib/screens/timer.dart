@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../format.dart';
+import '../l10n/l10n.dart';
 import '../model.dart';
 import '../stages.dart';
 import '../state.dart';
@@ -88,7 +89,7 @@ class _TimerScreenState extends State<TimerScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Started ${dateTime(f.start)}',
+                    L.of(context).timerStarted(dateTime(f.start)),
                     style: TextStyle(
                       fontSize: 13,
                       fontFeatures: tabular,
@@ -261,6 +262,7 @@ class _TimerScreenState extends State<TimerScreen>
 
   Widget _running(BuildContext context, Fast f) {
     final cs = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final goalH = f.goal == null ? null : f.goal!.inSeconds / 3600;
     final scale = MediaQuery.textScalerOf(context).scale(1);
 
@@ -293,7 +295,7 @@ class _TimerScreenState extends State<TimerScreen>
           child: _perSecond(
             (_) => _lineButton(
               context,
-              _goalProgress(f.goal!, _now.value),
+              _goalProgress(l, f.goal!, _now.value),
               f.daniel ? null : () => _longerGoal(context, f),
             ),
           ),
@@ -323,7 +325,7 @@ class _TimerScreenState extends State<TimerScreen>
           side: BorderSide(color: cs.outline),
         ),
         onPressed: () => _confirmEnd(context),
-        child: const Text('End fast'),
+        child: Text(l.timerEndFast),
       ),
       _perSecond(
         (h) => h >= 72 && !f.daniel
@@ -498,9 +500,20 @@ class _TimerScreenState extends State<TimerScreen>
 
   Widget _otherStatus(BuildContext context, int i, int cur) {
     final cs = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final text = i < cur
-        ? 'Passed · ${short(Duration(seconds: ((stageEnd(i) - stages[i].startH) * 3600).round()))}'
-        : 'in ${short(Duration(seconds: (stages[i].startH * 3600).round()) - _now.value)}';
+        ? l.timerStagePassed(
+            short(
+              Duration(
+                seconds: ((stageEnd(i) - stages[i].startH) * 3600).round(),
+              ),
+            ),
+          )
+        : l.timerStageIn(
+            short(
+              Duration(seconds: (stages[i].startH * 3600).round()) - _now.value,
+            ),
+          );
     return Text(
       text,
       style: TextStyle(
@@ -519,10 +532,11 @@ class _TimerScreenState extends State<TimerScreen>
     bool row = false,
   }) {
     final cs = Theme.of(context).colorScheme;
+    final l = L.of(context);
     if (!s.profile.complete) {
       final p = Panel(
         child: Text(
-          'Add your details in Body to see estimates',
+          l.timerAddDetails,
           style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
         ),
       );
@@ -561,19 +575,24 @@ class _TimerScreenState extends State<TimerScreen>
         ? [
             chart(
               'dfat',
-              ('Fat lost', (x) => mass(d.fat(x), imp), d.fat, true),
-              ('TBF %', (x) => '${d.tbf(x).toStringAsFixed(2)}%', d.tbf, false),
+              (l.chartFatLost, (x) => mass(d.fat(x), imp), d.fat, true),
+              (
+                l.chartTbf,
+                (x) => l.unitPercent(d.tbf(x).toStringAsFixed(2)),
+                d.tbf,
+                false,
+              ),
             ),
             chart(
               'dweight',
               (
-                'Weight lost',
+                l.chartWeightLost,
                 (x) => kgLb(d.weightLost(x), imp),
                 d.weightLost,
                 true,
               ),
               (
-                'Veg eaten',
+                l.chartVegEaten,
                 (x) => kgLb(d.vegetables(x), imp),
                 d.vegetables,
                 true,
@@ -582,66 +601,76 @@ class _TimerScreenState extends State<TimerScreen>
             chart(
               'dkcal',
               (
-                'Calorie deficit',
-                (x) => '${thousands(d.shortfall(x))} kcal',
+                l.chartCalorieDeficit,
+                (x) => l.unitKcal(thousands(d.shortfall(x))),
                 d.shortfall,
                 true,
               ),
               (
-                'Daily burn',
-                (x) => '${thousands(d.burn(x))} kcal',
+                l.chartDailyBurn,
+                (x) => l.unitKcal(thousands(d.burn(x))),
                 d.burn,
                 false,
               ),
-              mainShort: 'Deficit',
+              mainShort: l.chartDeficitShort,
             ),
             chart(
               'dlean',
-              ('Lean lost', (x) => mass(d.lean(x), imp), d.lean, true),
-              ('BMI', (x) => d.bmi(x).toStringAsFixed(1), d.bmi, false),
+              (l.chartLeanLost, (x) => mass(d.lean(x), imp), d.lean, true),
+              (l.chartBmi, (x) => d.bmi(x).toStringAsFixed(1), d.bmi, false),
             ),
           ]
         : [
             chart(
               'glucose',
-              ('Glucose used', (x) => mass(b.glucose(x), imp), b.glucose, true),
               (
-                'Total kcal',
-                (x) => '${thousands(b.kcal(x))} kcal',
+                l.chartGlucoseUsed,
+                (x) => mass(b.glucose(x), imp),
+                b.glucose,
+                true,
+              ),
+              (
+                l.chartTotalKcal,
+                (x) => l.unitKcal(thousands(b.kcal(x))),
                 b.kcal,
                 true,
               ),
-              mainShort: 'Glucose',
+              mainShort: l.chartGlucoseShort,
             ),
             chart(
               'ketones',
               (
-                'Ketones',
-                (x) => '${b.ketones(x).toStringAsFixed(1)} mmol/L',
+                l.chartKetones,
+                (x) => l.unitMmolL(b.ketones(x).toStringAsFixed(1)),
                 b.ketones,
                 true,
               ),
               (
-                'Insulin',
-                (x) => '${b.insulin(x).toStringAsFixed(1)} µIU/mL',
+                l.chartInsulin,
+                (x) => l.unitMicroIuMl(b.insulin(x).toStringAsFixed(1)),
                 b.insulin,
                 true,
               ),
             ),
             chart(
               'fat',
-              ('Fat burned', (x) => mass(b.fat(x), imp), b.fat, true),
-              ('TBF %', (x) => '${b.tbf(x).toStringAsFixed(2)}%', b.tbf, false),
+              (l.chartFatBurned, (x) => mass(b.fat(x), imp), b.fat, true),
+              (
+                l.chartTbf,
+                (x) => l.unitPercent(b.tbf(x).toStringAsFixed(2)),
+                b.tbf,
+                false,
+              ),
             ),
             chart(
               'weight',
               (
-                'Weight lost',
+                l.chartWeightLost,
                 (x) => kgLb(b.weightLost(x), imp),
                 b.weightLost,
                 true,
               ),
-              ('Sodium lost', (x) => mg(b.sodium(x)), b.sodium, true),
+              (l.chartSodiumLost, (x) => mg(b.sodium(x)), b.sodium, true),
             ),
           ];
     if (row) {
@@ -680,24 +709,26 @@ class _TimerScreenState extends State<TimerScreen>
     );
   }
 
-  String _goalText(Duration g) {
+  String _goalText(L l, Duration g) {
     if (g.inMinutes % 60 != 0) return short(g);
-    if (g.inHours >= 48 && g.inHours % 24 == 0) return '${g.inDays} days';
-    return '${g.inHours}h';
+    if (g.inHours >= 48 && g.inHours % 24 == 0) {
+      return l.timerGoalDays(g.inDays);
+    }
+    return l.durationHours('${g.inHours}');
   }
 
   /// Seven days asks the user to confirm, after a short wait.
   Future<bool> _confirmSeven(BuildContext context) async =>
       await showDialog<bool>(
         context: context,
-        builder: (_) => const WaitDialog(
-          title: 'Seven days',
-          text:
-              'A seven-day fast is a serious undertaking. Talk to a '
-              'doctor or other health professional before you start, '
-              'and fast under their supervision.',
-          cancel: true,
-        ),
+        builder: (c) {
+          final l = L.of(c);
+          return WaitDialog(
+            title: l.presetSevenName,
+            text: l.timerSevenWarning,
+            cancel: true,
+          );
+        },
       ) ==
       true;
 
@@ -715,24 +746,25 @@ class _TimerScreenState extends State<TimerScreen>
       showDragHandle: true,
       builder: (c) {
         final cs = Theme.of(c).colorScheme;
+        final l = L.of(c);
         return SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(24, 0, 24, 8),
-                child: Label('Longer goal'),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                child: Label(l.timerLongerGoal),
               ),
               for (final p in options)
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                  title: Text(p.name),
-                  subtitle: p.ref == null ? null : Text(p.ref!),
+                  title: Text(p.name(l)),
+                  subtitle: p.ref(l) == null ? null : Text(p.ref(l)!),
                   trailing: Text(
                     p.id == 'own' || p.goal(f.start) == null
                         ? ''
-                        : _goalText(p.goal(f.start)!),
+                        : _goalText(l, p.goal(f.start)!),
                     style: TextStyle(color: cs.onSurfaceVariant),
                   ),
                   onTap: () => Navigator.pop(c, p),
@@ -772,8 +804,9 @@ class _TimerScreenState extends State<TimerScreen>
               ? null
               : (days ? Duration(days: n) : Duration(hours: n));
           final ok = g != null && (above == null || g > above);
+          final l = L.of(c);
           return AlertDialog(
-            title: const Text('Own goal'),
+            title: Text(l.presetOwnName),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -787,19 +820,19 @@ class _TimerScreenState extends State<TimerScreen>
                     LengthLimitingTextInputFormatter(3),
                   ],
                   decoration: InputDecoration(
-                    labelText: 'Length',
+                    labelText: l.timerOwnLength,
                     helperText: above == null
                         ? null
-                        : 'Longer than ${_goalText(above)}',
+                        : l.timerOwnLonger(_goalText(l, above)),
                   ),
                   onChanged: (_) => set(() {}),
                 ),
                 const SizedBox(height: 16),
                 SegmentedButton<bool>(
                   showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: false, label: Text('Hours')),
-                    ButtonSegment(value: true, label: Text('Days')),
+                  segments: [
+                    ButtonSegment(value: false, label: Text(l.timerOwnHours)),
+                    ButtonSegment(value: true, label: Text(l.timerOwnDays)),
                   ],
                   selected: {days},
                   onSelectionChanged: (v) => set(() => days = v.first),
@@ -809,11 +842,11 @@ class _TimerScreenState extends State<TimerScreen>
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(c),
-                child: const Text('Cancel'),
+                child: Text(l.cancel),
               ),
               TextButton(
                 onPressed: ok ? () => Navigator.pop(c, g) : null,
-                child: const Text('Set'),
+                child: Text(l.timerOwnSet),
               ),
             ],
           );
@@ -826,14 +859,14 @@ class _TimerScreenState extends State<TimerScreen>
   Future<bool> _confirmLong(BuildContext context) async =>
       await showDialog<bool>(
         context: context,
-        builder: (_) => const WaitDialog(
-          title: 'Longer than three days',
-          text:
-              'Fasting longer than three days is a serious undertaking. '
-              'Talk to a doctor or other health professional before you '
-              'start, and fast under their supervision.',
-          cancel: true,
-        ),
+        builder: (c) {
+          final l = L.of(c);
+          return WaitDialog(
+            title: l.timerLongTitle,
+            text: l.timerLongWarning,
+            cancel: true,
+          );
+        },
       ) ==
       true;
 
@@ -843,6 +876,7 @@ class _TimerScreenState extends State<TimerScreen>
     context: context,
     builder: (c) {
       final cs = Theme.of(c).colorScheme;
+      final l = L.of(c);
       final body = TextStyle(fontSize: 14, color: cs.onSurfaceVariant);
       final head = TextStyle(
         fontSize: 14,
@@ -850,46 +884,24 @@ class _TimerScreenState extends State<TimerScreen>
         color: cs.onSurface,
       );
       return AlertDialog(
-        title: const Text('Daniel fast'),
+        title: Text(l.presetDanielName),
         content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                '"Let them give us pulse to eat, and water to drink." '
-                'Daniel 1:12. Pulse is food grown from seed: vegetables, '
-                'beans, lentils and peas. After ten days Daniel and his '
-                'friends looked healthier than those who ate the king\'s '
-                'meat (Daniel 1:15). Later Daniel ate no pleasant bread, '
-                'meat or wine for three full weeks (Daniel 10:2–3).',
-                style: body,
-              ),
+              Text(l.danielAbout, style: body),
               const SizedBox(height: 16),
-              Text('Keeping your strength', style: head),
+              Text(l.danielStrength, style: head),
               const SizedBox(height: 4),
-              Text(
-                'Vegetables on their own are low in protein. Eat pulses '
-                'every day: beans, lentils, chickpeas and peas give the '
-                'protein that leafy and root vegetables lack. Seeds add '
-                'healthy fat. Drink plenty of water.',
-                style: body,
-              ),
+              Text(l.danielProtein, style: body),
               const SizedBox(height: 12),
-              Text(
-                'Plants give no vitamin B12. Three weeks is not usually a '
-                'problem, but talk to a doctor first if you are pregnant, '
-                'diabetic, underweight or on medication.',
-                style: body,
-              ),
+              Text(l.danielB12, style: body),
             ],
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c),
-            child: const Text('OK'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(l.ok)),
         ],
       );
     },
@@ -898,6 +910,7 @@ class _TimerScreenState extends State<TimerScreen>
   /// The Daniel fast's day, how long is left, and what it asks.
   Widget _danielCard(BuildContext context, double h, double goalH) {
     final cs = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final day = (h / 24).floor() + 1;
     final left = Duration(seconds: ((goalH - h) * 3600).round());
     return Container(
@@ -917,7 +930,7 @@ class _TimerScreenState extends State<TimerScreen>
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Day $day of ${(goalH / 24).round()}',
+                  l.danielDayOf(day, (goalH / 24).round()),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
@@ -927,8 +940,12 @@ class _TimerScreenState extends State<TimerScreen>
               ),
               Text(
                 left.isNegative
-                    ? 'Done'
-                    : 'Ends ${date(s.active!.start.add(Duration(hours: goalH.round())))}',
+                    ? l.danielDone
+                    : l.danielEnds(
+                        date(
+                          s.active!.start.add(Duration(hours: goalH.round())),
+                        ),
+                      ),
                 style: TextStyle(
                   fontSize: 14,
                   fontFeatures: tabular,
@@ -939,10 +956,7 @@ class _TimerScreenState extends State<TimerScreen>
           ),
           const SizedBox(height: 8),
           Text(
-            'Vegetables to eat and water to drink, nothing else. The '
-            'estimates below assume about '
-            '${thousands(DanielBody.intake)} kcal of vegetables a day, '
-            'every day.',
+            l.danielCardText(thousands(DanielBody.intake)),
             style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
           ),
         ],
@@ -951,8 +965,8 @@ class _TimerScreenState extends State<TimerScreen>
   }
 
   /// The goal's own length shows on the bar, so only what's left is said.
-  String _goalProgress(Duration goal, Duration e) =>
-      e >= goal ? 'Goal reached' : '${short(goal - e)} to go';
+  String _goalProgress(L l, Duration goal, Duration e) =>
+      e >= goal ? l.timerGoalReached : l.timerToGo(short(goal - e));
 
   /// The colour of the stage a goal ends in: green for the Daniel fast,
   /// the accent when there is no goal.
@@ -997,19 +1011,20 @@ class _TimerScreenState extends State<TimerScreen>
   }
 
   Future<void> _confirmEnd(BuildContext context) async {
+    final l = L.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('End fast?'),
-        content: Text('${exact(s.elapsed)} so far'),
+        title: Text(l.timerEndTitle),
+        content: Text(l.timerSoFar(exact(s.elapsed))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('End'),
+            child: Text(l.timerEnd),
           ),
         ],
       ),
@@ -1021,18 +1036,10 @@ class _TimerScreenState extends State<TimerScreen>
     await showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Break your fast gently'),
-        content: const Text(
-          'Start with small, light meals for the first few days. Eating '
-          'normally straight after a long fast can be dangerous (refeeding '
-          'syndrome). If you feel weak, short of breath or confused, get '
-          'medical help.',
-        ),
+        title: Text(l.timerRefeedTitle),
+        content: Text(l.timerRefeedText),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c),
-            child: const Text('OK'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(l.ok)),
         ],
       ),
     );
@@ -1043,29 +1050,26 @@ class _TimerScreenState extends State<TimerScreen>
   Future<void> _editStart(BuildContext context, DateTime current) async {
     final t = await pickDateTime(context, current);
     if (t == null || t == current || !context.mounted) return;
+    final l = L.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Change start time?'),
-        content: Text(
-          'This fast will start ${dateTime(t)} instead of '
-          '${dateTime(current)}. The old start time is replaced in your log '
-          'and can\'t be restored.',
-        ),
+        title: Text(l.timerChangeStartTitle),
+        content: Text(l.timerChangeStartText(dateTime(t), dateTime(current))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Change'),
+            child: Text(l.timerChange),
           ),
         ],
       ),
     );
     if (ok != true) return;
-    final error = await s.setStart(t);
+    final error = await s.setStart(t, l);
     if (error != null && context.mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(error)));
@@ -1077,6 +1081,7 @@ class _TimerScreenState extends State<TimerScreen>
   /// Not-fasting screen in three parts: the clock, goal choice and start.
   (List<Widget>, List<Widget>, List<Widget>) _idleParts(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final last = s.history.firstOrNull;
     final at = _startAt ?? DateTime.now();
     return (
@@ -1087,7 +1092,10 @@ class _TimerScreenState extends State<TimerScreen>
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Text(
-              'Last fast ${short(last.lengthAt(last.end!))}, ended ${dateTime(last.end!)}',
+              l.timerLastFast(
+                short(last.lengthAt(last.end!)),
+                dateTime(last.end!),
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
             ),
@@ -1105,7 +1113,7 @@ class _TimerScreenState extends State<TimerScreen>
         ),
       ],
       [
-        const Label('Start'),
+        Label(l.timerStart),
         // Now by default, kept current; tap to set an earlier time.
         StreamBuilder<void>(
           stream: Stream.periodic(const Duration(seconds: 15)),
@@ -1140,7 +1148,7 @@ class _TimerScreenState extends State<TimerScreen>
                       ),
                       if (_startAt != null)
                         IconButton(
-                          tooltip: 'Back to now',
+                          tooltip: l.timerBackToNow,
                           visualDensity: VisualDensity.compact,
                           icon: Icon(Icons.close, size: 18, color: cs.outline),
                           onPressed: () => setState(() => _startAt = null),
@@ -1163,7 +1171,7 @@ class _TimerScreenState extends State<TimerScreen>
         ),
         const SizedBox(height: 20),
         GlowButton(
-          label: 'Start fast',
+          label: l.timerStartFast,
           color: _goalColor(context, Preset.byId(_preset), at),
           onPressed: () async {
             final at = _startAt ?? DateTime.now();
@@ -1244,6 +1252,8 @@ class _TimerScreenState extends State<TimerScreen>
 
   Widget _presetRow(BuildContext context, Preset p, DateTime at) {
     final cs = Theme.of(context).colorScheme;
+    final l = L.of(context);
+    final ref = p.ref(l);
     final on = p.id == _preset;
     final g = p.goal(at);
     return InkWell(
@@ -1287,7 +1297,7 @@ class _TimerScreenState extends State<TimerScreen>
                     children: [
                       Flexible(
                         child: Text(
-                          p.name,
+                          p.name(l),
                           style: TextStyle(fontSize: 15, color: cs.onSurface),
                         ),
                       ),
@@ -1301,14 +1311,14 @@ class _TimerScreenState extends State<TimerScreen>
                       ],
                     ],
                   ),
-                  if (p.ref != null)
+                  if (ref != null)
                     Text(
-                      p.ref!,
+                      ref,
                       style: TextStyle(fontSize: 12, color: cs.outline),
                     ),
                   if (p.id == 'daniel')
                     Text(
-                      'Vegetables and water. You still eat daily.',
+                      l.presetDanielDetail,
                       style: TextStyle(
                         fontSize: 13,
                         color: cs.onSurfaceVariant,
@@ -1319,7 +1329,7 @@ class _TimerScreenState extends State<TimerScreen>
             ),
             if (g != null)
               Text(
-                _goalText(g),
+                _goalText(l, g),
                 style: TextStyle(
                   fontSize: 13,
                   fontFeatures: tabular,
@@ -1354,6 +1364,7 @@ class _StageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final st = stages[i];
     return Container(
       width: double.infinity,
@@ -1386,7 +1397,7 @@ class _StageCard extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: st.name,
+                        text: stageName(l, i),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
@@ -1394,7 +1405,7 @@ class _StageCard extends StatelessWidget {
                         ),
                       ),
                       TextSpan(
-                        text: '  ${stageRange(i)}',
+                        text: '  ${stageRange(l, i)}',
                         style: TextStyle(fontSize: 12, color: cs.outline),
                       ),
                     ],
@@ -1414,14 +1425,14 @@ class _StageCard extends StatelessWidget {
               Opacity(
                 opacity: (1 - reveal * 2).clamp(0.0, 1.0),
                 child: Text(
-                  st.detail,
+                  stageDetail(l, i),
                   style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
                 ),
               ),
               Opacity(
                 opacity: (reveal * 2 - 1).clamp(0.0, 1.0),
                 child: Text(
-                  st.benefit,
+                  stageBenefit(l, i),
                   style: TextStyle(fontSize: 14, color: cs.onSurface),
                 ),
               ),
@@ -1439,6 +1450,7 @@ class _Caution extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = L.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -1459,7 +1471,7 @@ class _Caution extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Past 72 hours',
+                  l.cautionTitle,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
@@ -1468,9 +1480,7 @@ class _Caution extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Caution is advised. Fasting longer than 72 hours should be '
-                  'supervised by a doctor. Stop and eat if you feel faint, '
-                  'confused or unwell.',
+                  l.cautionText,
                   style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
                 ),
               ],

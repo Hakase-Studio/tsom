@@ -1,3 +1,4 @@
+import 'package:fasting/l10n/app_localizations.dart';
 import 'package:fasting/main.dart';
 import 'package:fasting/model.dart';
 import 'package:fasting/stages.dart';
@@ -52,6 +53,7 @@ void main() {
         }
         await t.pumpWidget(
           MaterialApp(
+            localizationsDelegates: L.localizationsDelegates,
             builder: fitLandscape,
             home: Shell(state: s),
           ),
@@ -100,6 +102,7 @@ void main() {
     );
     await t.pumpWidget(
       MaterialApp(
+        localizationsDelegates: L.localizationsDelegates,
         builder: fitLandscape,
         home: Shell(state: s),
       ),

@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'l10n/l10n.dart';
+
 /// Use the colour-blind safe palette (Okabe-Ito). Set from AppState.
 bool colourBlind = false;
 
@@ -39,110 +41,71 @@ enum TimerFont {
 TimerFont timerFont = TimerFont.standard;
 
 /// One stage of a water fast. Hours are typical onsets, not exact times.
+/// Names and descriptions are in the ARB files: [stageName], [stageDetail]
+/// and [stageBenefit].
 class Stage {
-  const Stage(
-    this.name,
-    this.startH,
-    this.detail,
-    this.standard,
-    this.safe,
-    this.benefit,
-  );
+  const Stage(this.startH, this.standard, this.safe);
 
-  final String name;
   final double startH;
-  final String detail;
-
-  /// The good of being in this stage, shown while the stage is held down.
-  final String benefit;
   final Color standard;
   final Color safe;
 
   Color get color => colourBlind ? safe : standard;
+
+  /// The stage's name in the phone's language, for code with no
+  /// BuildContext. Widgets use [stageName].
+  String get name => stageName(deviceL, stages.indexOf(this));
 }
 
 const stages = <Stage>[
-  Stage(
-    'Fed',
-    0,
-    'Your body is digesting your last meal. Insulin is high and sugar from '
-        'food is the main fuel; the extra is stored as glycogen and fat.',
-    Color(0xFFB08A52),
-    Color(0xFFE69F00),
-    'A good meal now carries you a long way. Protein and fibre in it mean '
-        'steadier energy and less hunger in the hours ahead.',
-  ),
-  Stage(
-    'Glucose mode',
-    4,
-    'Digestion is done and insulin falls. The liver releases stored '
-        'glycogen to keep blood sugar steady.',
-    Color(0xFFD08025),
-    Color(0xFFF0E442),
-    'Blood sugar and insulin settle. With insulin down, the body can start '
-        'reaching for stored energy, and your gut gets a rest.',
-  ),
-  Stage(
-    'Fat burning',
-    12,
-    'Liver glycogen runs low. Fat cells release fatty acids, which become '
-        'the main fuel.',
-    Color(0xFFD0563A),
-    Color(0xFFD55E00),
-    'You are running on your own fat stores now. Many people notice '
-        'steadier energy and fewer cravings from here.',
-  ),
-  Stage(
-    'Ketosis',
-    18,
-    'The liver turns fat into ketones, a fuel the brain can use in place of '
-        'glucose. Hunger often eases.',
-    Color(0xFFB8456C),
-    Color(0xFFCC79A7),
-    'Ketones are a clean, steady fuel for the brain. Many people report '
-        'clearer focus and calmer hunger, and insulin sensitivity improves.',
-  ),
-  Stage(
-    'Autophagy',
-    24,
-    'Cells step up autophagy, breaking down and recycling worn-out parts. '
-        'Ketones keep rising.',
-    Color(0xFF2F9A8C),
-    Color(0xFF009E73),
-    'Your cells are clearing out damaged parts and rebuilding. In studies, '
-        'autophagy is linked with healthy ageing.',
-  ),
-  Stage(
-    'Growth hormone',
-    48,
-    'Growth hormone rises several times over, helping to keep muscle while '
-        'fat is burned. Insulin is at its lowest.',
-    Color(0xFF3B7BD4),
-    Color(0xFF56B4E9),
-    'Growth hormone protects your muscle and supports repair, and markers '
-        'of inflammation often fall during longer fasts.',
-  ),
-  Stage(
-    'Immune renewal',
-    72,
-    'Studies suggest old immune cells are broken down and stem cells begin '
-        'to replace them. Supervision is advised from here.',
-    Color(0xFF5560CF),
-    Color(0xFF0072B2),
-    'In studies of longer fasts, the immune system is refreshed: old white '
-        'blood cells are cleared and new ones made once you eat again.',
-  ),
-  Stage(
-    'Fat adapted',
-    120,
-    'The brain now runs mostly on ketones and protein breakdown slows to '
-        'spare muscle. Fast this long only under medical care.',
-    Color(0xFF8E4FAE),
-    Color(0xFF8C8C8C),
-    'Your body now runs smoothly on fat and ketones while sparing protein, '
-        'a stage few people ever reach.',
-  ),
+  Stage(0, Color(0xFFB08A52), Color(0xFFE69F00)),
+  Stage(4, Color(0xFFD08025), Color(0xFFF0E442)),
+  Stage(12, Color(0xFFD0563A), Color(0xFFD55E00)),
+  Stage(18, Color(0xFFB8456C), Color(0xFFCC79A7)),
+  Stage(24, Color(0xFF2F9A8C), Color(0xFF009E73)),
+  Stage(48, Color(0xFF3B7BD4), Color(0xFF56B4E9)),
+  Stage(72, Color(0xFF5560CF), Color(0xFF0072B2)),
+  Stage(120, Color(0xFF8E4FAE), Color(0xFF8C8C8C)),
 ];
+
+/// The name of stage [i].
+String stageName(L l, int i) => switch (i) {
+  0 => l.stageFedName,
+  1 => l.stageGlucoseName,
+  2 => l.stageFatBurningName,
+  3 => l.stageKetosisName,
+  4 => l.stageAutophagyName,
+  5 => l.stageGrowthHormoneName,
+  6 => l.stageImmuneName,
+  7 => l.stageFatAdaptedName,
+  _ => throw RangeError.index(i, stages),
+};
+
+/// What happens in the body during stage [i].
+String stageDetail(L l, int i) => switch (i) {
+  0 => l.stageFedDetail,
+  1 => l.stageGlucoseDetail,
+  2 => l.stageFatBurningDetail,
+  3 => l.stageKetosisDetail,
+  4 => l.stageAutophagyDetail,
+  5 => l.stageGrowthHormoneDetail,
+  6 => l.stageImmuneDetail,
+  7 => l.stageFatAdaptedDetail,
+  _ => throw RangeError.index(i, stages),
+};
+
+/// The good of being in stage [i], shown while the stage is held down.
+String stageBenefit(L l, int i) => switch (i) {
+  0 => l.stageFedBenefit,
+  1 => l.stageGlucoseBenefit,
+  2 => l.stageFatBurningBenefit,
+  3 => l.stageKetosisBenefit,
+  4 => l.stageAutophagyBenefit,
+  5 => l.stageGrowthHormoneBenefit,
+  6 => l.stageImmuneBenefit,
+  7 => l.stageFatAdaptedBenefit,
+  _ => throw RangeError.index(i, stages),
+};
 
 /// The colour of the stage [hours] falls in, with no blending: dots take
 /// this, so each one matches the stage it sits in.
@@ -165,9 +128,12 @@ double trackEnd(int i) =>
     i + 1 < stages.length ? stages[i + 1].startH : stages[i].startH * 1.4;
 
 /// 12–18h, or 120h+ for the last stage.
-String stageRange(int i) => i + 1 < stages.length
-    ? '${stages[i].startH.round()}–${stages[i + 1].startH.round()}h'
-    : '${stages[i].startH.round()}h+';
+String stageRange(L l, int i) => i + 1 < stages.length
+    ? l.stageRangeBetween(
+        '${stages[i].startH.round()}',
+        '${stages[i + 1].startH.round()}',
+      )
+    : l.stageRangeFrom('${stages[i].startH.round()}');
 
 /// Hours spent in each stage for a fast that has lasted [hours].
 List<double> hoursPerStage(double hours) => [

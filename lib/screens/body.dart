@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../format.dart';
+import '../l10n/l10n.dart';
 import '../model.dart';
 import 'settings.dart';
 import '../state.dart';
@@ -125,6 +126,7 @@ class _BodyScreenState extends State<BodyScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final imp = s.imperial;
     final body = Body(p);
     // Fits one phone screen; scrolls when space is short (keyboard, large
@@ -134,7 +136,7 @@ class _BodyScreenState extends State<BodyScreen> {
         children: [
           Expanded(
             child: Text(
-              'Body',
+              l.tabBody,
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w500,
@@ -143,7 +145,7 @@ class _BodyScreenState extends State<BodyScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Settings',
+            tooltip: l.settingsTitle,
             icon: const Icon(Icons.more_vert),
             onPressed: () => Navigator.push(
               context,
@@ -157,7 +159,7 @@ class _BodyScreenState extends State<BodyScreen> {
         children: [
           Expanded(
             child: _segment<bool>(
-              {false: 'Metric', true: 'Imperial'},
+              {false: l.bodyMetric, true: l.bodyImperial},
               imp,
               s.setImperial,
             ),
@@ -168,7 +170,7 @@ class _BodyScreenState extends State<BodyScreen> {
             // lean mass, so sex isn't needed then, but greying it out
             // looked like the app was stuck.
             child: _segment<bool?>(
-              {true: 'Male', false: 'Female'},
+              {true: l.bodyMale, false: l.bodyFemale},
               p.male,
               (v) => _save(p.copyWith(male: v)),
             ),
@@ -181,8 +183,8 @@ class _BodyScreenState extends State<BodyScreen> {
           Expanded(
             child: _field(
               _age,
-              'Age',
-              'years',
+              l.bodyAge,
+              l.bodyYears,
               integer: true,
               onChanged: (t) {
                 final a = int.tryParse(t);
@@ -194,8 +196,8 @@ class _BodyScreenState extends State<BodyScreen> {
           Expanded(
             child: _field(
               _weight,
-              'Weight',
-              imp ? 'lb' : 'kg',
+              l.bodyWeight,
+              imp ? l.suffixLb : l.suffixKg,
               onChanged: (t) {
                 final v = _parse(t);
                 _save(
@@ -217,22 +219,27 @@ class _BodyScreenState extends State<BodyScreen> {
             Expanded(
               child: _field(
                 _ft,
-                'Height',
-                'ft',
+                l.bodyHeight,
+                l.suffixFt,
                 integer: true,
                 onChanged: (_) => _setHeight(),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _field(_in, '', 'in', onChanged: (_) => _setHeight()),
+              child: _field(
+                _in,
+                '',
+                l.suffixIn,
+                onChanged: (_) => _setHeight(),
+              ),
             ),
           ] else
             Expanded(
               child: _field(
                 _cm,
-                'Height',
-                'cm',
+                l.bodyHeight,
+                l.suffixCm,
                 onChanged: (_) => _setHeight(),
               ),
             ),
@@ -240,10 +247,10 @@ class _BodyScreenState extends State<BodyScreen> {
           Expanded(
             child: _field(
               _fat,
-              'Body fat %',
+              l.bodyFatField,
               '',
               hint: p.complete
-                  ? '~${body.estimatedBodyFat.toStringAsFixed(0)}'
+                  ? l.bodyFatHint(body.estimatedBodyFat.toStringAsFixed(0))
                   : null,
               onChanged: (t) {
                 final v = _parse(t);
@@ -260,7 +267,7 @@ class _BodyScreenState extends State<BodyScreen> {
       const SizedBox(height: 12),
       _field(
         _steps,
-        'Steps per day',
+        l.bodySteps,
         '',
         integer: true,
         onChanged: (t) {
@@ -272,9 +279,9 @@ class _BodyScreenState extends State<BodyScreen> {
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final (name, n) in activityLevels)
+          for (final (id, n) in activityLevels)
             ChoiceChip(
-              label: Text(name),
+              label: Text(activityName(l, id)),
               selected: p.steps == n,
               onSelected: (_) {
                 _steps.text = '$n';
@@ -285,11 +292,11 @@ class _BodyScreenState extends State<BodyScreen> {
       ),
     ];
     final results = <Widget>[
-      const Label('Daily calories burned'),
+      Label(l.bodyDailyCalories),
       if (!p.complete)
         Panel(
           child: Text(
-            'Enter age, height, weight, and sex or body fat %',
+            l.bodyIncomplete,
             style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
           ),
         )
@@ -302,8 +309,8 @@ class _BodyScreenState extends State<BodyScreen> {
               const SizedBox(height: 4),
               if (p.dailyKcal != null) ...[
                 _row(
-                  'Estimate from your details above',
-                  '${thousands(body.calculated)} kcal',
+                  l.bodyEstimateFromDetails,
+                  l.unitKcal(thousands(body.calculated)),
                 ),
                 Align(
                   alignment: Alignment.centerLeft,
@@ -313,33 +320,39 @@ class _BodyScreenState extends State<BodyScreen> {
                       minimumSize: const Size(0, 36),
                     ),
                     onPressed: () => _save(p.copyWith(dailyKcal: () => null)),
-                    child: const Text('Use the estimate'),
+                    child: Text(l.bodyUseEstimate),
                   ),
                 ),
               ] else ...[
                 // Katch-McArdle when body fat is entered: lean mass
                 // already carries the difference between the sexes.
                 _row(
-                  p.bodyFat != null ? 'Resting, from lean mass' : 'Resting',
-                  '${thousands(body.resting)} kcal',
+                  p.bodyFat != null ? l.bodyRestingLean : l.bodyResting,
+                  l.unitKcal(thousands(body.resting)),
                 ),
-                _row('Daily living', '${thousands(body.living)} kcal'),
+                _row(l.bodyDailyLiving, l.unitKcal(thousands(body.living))),
                 _row(
-                  'Walking, ${imp ? (body.walkingKm / 1.609344).toStringAsFixed(1) : body.walkingKm.toStringAsFixed(1)} ${imp ? 'mi' : 'km'}',
-                  '${thousands(body.walking)} kcal',
+                  l.bodyWalking(
+                    imp
+                        ? l.unitMi(
+                            (body.walkingKm / 1.609344).toStringAsFixed(1),
+                          )
+                        : l.unitKm(body.walkingKm.toStringAsFixed(1)),
+                  ),
+                  l.unitKcal(thousands(body.walking)),
                 ),
               ],
             ],
           ),
         ),
         const SizedBox(height: 16),
-        const Label('Fat burn while fasting'),
+        Label(l.bodyFatBurn),
         Panel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${_rate(body.fatRateSteady, imp)} per hour',
+                l.bodyPerHour(_rate(l, body.fatRateSteady, imp)),
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w500,
@@ -350,21 +363,24 @@ class _BodyScreenState extends State<BodyScreen> {
               const SizedBox(height: 4),
               if (s.active != null)
                 _row(
-                  'Right now',
-                  '${_rate(body.fatRate(s.hours), imp)} per hour',
+                  l.bodyRightNow,
+                  l.bodyPerHour(_rate(l, body.fatRate(s.hours), imp)),
                 ),
-              _row('Per day', mass(body.fatRateSteady * 24, imp)),
+              _row(l.bodyPerDay, mass(body.fatRateSteady * 24, imp)),
               _row(
-                'Body fat${p.bodyFat == null ? ', estimated' : ''}',
-                '${mass(body.fatKg * 1000, imp)}, ${body.bodyFat.toStringAsFixed(0)}%',
+                p.bodyFat == null ? l.bodyFatEstimated : l.bodyFat,
+                l.bodyFatValue(
+                  mass(body.fatKg * 1000, imp),
+                  body.bodyFat.toStringAsFixed(0),
+                ),
               ),
               _row(
-                'Share burned per day',
-                '${body.fatSharePerDay.toStringAsFixed(2)}%',
+                l.bodyShareBurned,
+                l.unitPercent(body.fatSharePerDay.toStringAsFixed(2)),
               ),
               _row(
-                'TBF loss per day',
-                '${body.tbfLossPerDay.toStringAsFixed(2)}%',
+                l.bodyTbfLoss,
+                l.unitPercent(body.tbfLossPerDay.toStringAsFixed(2)),
               ),
             ],
           ),
@@ -424,20 +440,21 @@ class _BodyScreenState extends State<BodyScreen> {
           LengthLimitingTextInputFormatter(5),
         ],
         style: _figure.copyWith(color: cs.onSurface),
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           filled: false,
           isCollapsed: true,
           border: InputBorder.none,
           focusedBorder: InputBorder.none,
-          suffixText: 'kcal',
+          suffixText: L.of(context).suffixKcal,
         ),
         onSubmitted: (_) => _ownFocus.unfocus(),
         onTapOutside: (_) => _ownFocus.unfocus(),
       );
     }
+    final l = L.of(context);
     return Semantics(
       button: true,
-      label: 'Daily calories burned, ${thousands(body.daily)} kcal. Edit',
+      label: l.bodyDailySemantics(l.unitKcal(thousands(body.daily))),
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
@@ -453,7 +470,7 @@ class _BodyScreenState extends State<BodyScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '${thousands(body.daily)} kcal',
+              l.unitKcal(thousands(body.daily)),
               style: _figure.copyWith(color: cs.onSurface),
             ),
             const SizedBox(width: 8),
@@ -477,9 +494,9 @@ class _BodyScreenState extends State<BodyScreen> {
     }
   }
 
-  static String _rate(double g, bool imp) => imp
-      ? '${(g / 28.3495).toStringAsFixed(2)} oz'
-      : '${g.toStringAsFixed(1)} g';
+  static String _rate(L l, double g, bool imp) => imp
+      ? l.unitOz((g / 28.3495).toStringAsFixed(2))
+      : l.unitG(g.toStringAsFixed(1));
 
   Widget _row(String label, String value) {
     final cs = Theme.of(context).colorScheme;

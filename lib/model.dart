@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'l10n/l10n.dart';
+
 /// The user's body details. Stored in metric; shown in either system.
 class Profile {
   const Profile({
@@ -118,12 +120,30 @@ class Fast {
 
 /// A fast goal, some taken from fasts recorded in the KJV.
 class Preset {
-  const Preset(this.id, this.name, this.ref, this.goal);
+  const Preset(this.id, this.goal);
 
   final String id;
-  final String name;
-  final String? ref;
   final Duration? Function(DateTime start) goal;
+
+  String name(L l) => switch (id) {
+    'evening' => l.presetEveningName,
+    'even' => l.presetEvenName,
+    'three' => l.presetThreeName,
+    'seven' => l.presetSevenName,
+    'own' => l.presetOwnName,
+    'daniel' => l.presetDanielName,
+    _ => l.presetOpenName,
+  };
+
+  /// The Bible passage the goal is taken from, if any.
+  String? ref(L l) => switch (id) {
+    'evening' => l.presetEveningRef,
+    'even' => l.presetEvenRef,
+    'three' => l.presetThreeRef,
+    'seven' => l.presetSevenRef,
+    'daniel' => l.presetDanielRef,
+    _ => null,
+  };
 
   static Preset byId(String id) => presets.firstWhere(
     (p) => p.id == id,
@@ -162,42 +182,29 @@ Duration untilEvening(DateTime start) {
 }
 
 final presets = <Preset>[
-  Preset('evening', 'Until evening', 'Judges 20:26', untilEvening),
-  Preset(
-    'even',
-    'Even to even',
-    'Leviticus 23:32',
-    (_) => const Duration(hours: 24),
-  ),
-  Preset(
-    'three',
-    'Three days',
-    'Esther 4:16',
-    (_) => const Duration(hours: 72),
-  ),
-  Preset(
-    'seven',
-    'Seven days',
-    '1 Samuel 31:13',
-    (_) => const Duration(days: 7),
-  ),
-  Preset('own', 'Own goal', null, (_) => ownGoal),
-  Preset('open', 'No goal', null, (_) => null),
-  Preset(
-    'daniel',
-    'Daniel fast',
-    'Daniel 10:2–3',
-    (_) => const Duration(days: danielDays),
-  ),
+  Preset('evening', untilEvening),
+  Preset('even', (_) => const Duration(hours: 24)),
+  Preset('three', (_) => const Duration(hours: 72)),
+  Preset('seven', (_) => const Duration(days: 7)),
+  Preset('own', (_) => ownGoal),
+  Preset('open', (_) => null),
+  Preset('daniel', (_) => const Duration(days: danielDays)),
 ];
 
-/// Daily step presets.
+/// Daily step presets: an id for [activityName], and steps.
 const activityLevels = <(String, int)>[
-  ('Sedentary', 500),
-  ('Light', 3500),
-  ('Moderate', 6000),
-  ('Active', 10000),
+  ('sedentary', 500),
+  ('light', 3500),
+  ('moderate', 6000),
+  ('active', 10000),
 ];
+
+String activityName(L l, String id) => switch (id) {
+  'sedentary' => l.activitySedentary,
+  'light' => l.activityLight,
+  'moderate' => l.activityModerate,
+  _ => l.activityActive,
+};
 
 /// Estimates for a body. All of it is approximate.
 ///

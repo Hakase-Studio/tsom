@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../model.dart';
 import '../stages.dart';
 import '../state.dart';
@@ -13,148 +14,154 @@ class SettingsPage extends StatelessWidget {
   final AppState state;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Settings')),
-    body: SafeArea(
-      top: false,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: _wide(context) ? 1000 : 640),
-          child: ListenableBuilder(
-            listenable: state,
-            builder: (context, _) => _columns(
-              context,
-              [
-                const Label('Theme'),
-                _segment<ThemeChoice>(
-                  {
-                    ThemeChoice.light: 'Light',
-                    ThemeChoice.dark: 'Dark',
-                    ThemeChoice.dynamic: 'Dynamic',
-                  },
-                  state.theme,
-                  state.setTheme,
-                ),
-                const SizedBox(height: 24),
-                const Label('Colours'),
-                _segment<bool>(
-                  {false: 'Standard', true: 'Colour-blind'},
-                  colourBlind,
-                  state.setColourBlind,
-                ),
-                const SizedBox(height: 24),
-                const Label('Style'),
-                _segment<BarStyle>(
-                  {
-                    BarStyle.gradient: 'Gradient',
-                    BarStyle.dithered: 'Dithered',
-                    BarStyle.dots: 'Dots',
-                    BarStyle.plain: 'Plain',
-                  },
-                  barStyle,
-                  state.setBarStyle,
-                ),
-                const SizedBox(height: 12),
-                const StagePreview(),
-                const SizedBox(height: 24),
-                const Label('Timer'),
-                _segment<TimerFont>(
-                  {
-                    TimerFont.standard: 'Standard',
-                    TimerFont.digital: 'Digital',
-                    TimerFont.dots: 'Dots',
-                  },
-                  timerFont,
-                  state.setTimerFont,
-                ),
-                const SizedBox(height: 12),
-                // The chosen face, as the timer shows it.
-                SizedBox(
-                  height: 40,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: timerFont == TimerFont.standard
-                        ? Text(
-                            '12:34:56',
-                            style: TextStyle(
-                              fontSize: 36,
-                              height: 1.1,
-                              fontFeatures: tabular,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          )
-                        : ClockText(
-                            '12:34:56',
-                            height: 30,
-                            color: Theme.of(context).colorScheme.onSurface,
-                            font: timerFont,
-                          ),
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l.settingsTitle)),
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: _wide(context) ? 1000 : 640),
+            child: ListenableBuilder(
+              listenable: state,
+              builder: (context, _) => _columns(
+                context,
+                [
+                  Label(l.settingsTheme),
+                  _segment<ThemeChoice>(
+                    {
+                      ThemeChoice.light: l.settingsThemeLight,
+                      ThemeChoice.dark: l.settingsThemeDark,
+                      ThemeChoice.dynamic: l.settingsThemeDynamic,
+                    },
+                    state.theme,
+                    state.setTheme,
                   ),
-                ),
-              ],
-              [
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Show stages beyond my goal'),
-                  value: state.beyondGoal,
-                  onChanged: state.setBeyondGoal,
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Show stages on graphs'),
-                  value: state.graphStages,
-                  onChanged: state.setGraphStages,
-                ),
-                const SizedBox(height: 24),
-                // Past 72 hours the warning background can be turned off
-                // for this fast; the caution on the Fast screen stays.
-                if (state.pastWarning) ...[
+                  const SizedBox(height: 24),
+                  Label(l.settingsColours),
+                  _segment<bool>(
+                    {
+                      false: l.settingsColoursStandard,
+                      true: l.settingsColoursColourBlind,
+                    },
+                    colourBlind,
+                    state.setColourBlind,
+                  ),
+                  const SizedBox(height: 24),
+                  Label(l.settingsStyle),
+                  _segment<BarStyle>(
+                    {
+                      BarStyle.gradient: l.settingsStyleGradient,
+                      BarStyle.dithered: l.settingsStyleDithered,
+                      BarStyle.dots: l.settingsStyleDots,
+                      BarStyle.plain: l.settingsStylePlain,
+                    },
+                    barStyle,
+                    state.setBarStyle,
+                  ),
+                  const SizedBox(height: 12),
+                  const StagePreview(),
+                  const SizedBox(height: 24),
+                  Label(l.settingsTimer),
+                  _segment<TimerFont>(
+                    {
+                      TimerFont.standard: l.settingsTimerStandard,
+                      TimerFont.digital: l.settingsTimerDigital,
+                      TimerFont.dots: l.settingsTimerDots,
+                    },
+                    timerFont,
+                    state.setTimerFont,
+                  ),
+                  const SizedBox(height: 12),
+                  // The chosen face, as the timer shows it.
+                  SizedBox(
+                    height: 40,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: timerFont == TimerFont.standard
+                          ? Text(
+                              '12:34:56',
+                              style: TextStyle(
+                                fontSize: 36,
+                                height: 1.1,
+                                fontFeatures: tabular,
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                            )
+                          : ClockText(
+                              '12:34:56',
+                              height: 30,
+                              color: Theme.of(context).colorScheme.onSurface,
+                              font: timerFont,
+                            ),
+                    ),
+                  ),
+                ],
+                [
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Warning background'),
-                    subtitle: const Text('Red background past 72 hours'),
-                    value: state.warningBackground,
-                    onChanged: state.setWarningBackground,
+                    title: Text(l.settingsBeyondGoal),
+                    value: state.beyondGoal,
+                    onChanged: state.setBeyondGoal,
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.settingsGraphStages),
+                    value: state.graphStages,
+                    onChanged: state.setGraphStages,
                   ),
                   const SizedBox(height: 24),
-                ],
-                // Hidden backgrounds, once one is unlocked.
-                if (state.unlocked.isNotEmpty) ...[
-                  const Label('Background'),
-                  _segment<Egg?>(
-                    {
-                      null: 'Off',
-                      if (state.unlocked.contains(Egg.hourglass))
-                        Egg.hourglass: 'Hourglass',
-                      if (state.unlocked.contains(Egg.purely))
-                        Egg.purely: 'Purely',
-                      if (state.unlocked.contains(Egg.sakura))
-                        Egg.sakura: 'Sakura',
-                    },
-                    state.backdrop,
-                    state.setBackdrop,
+                  // Past 72 hours the warning background can be turned off
+                  // for this fast; the caution on the Fast screen stays.
+                  if (state.pastWarning) ...[
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l.settingsWarningBackground),
+                      subtitle: Text(l.settingsWarningBackgroundDetail),
+                      value: state.warningBackground,
+                      onChanged: state.setWarningBackground,
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                  // Hidden backgrounds, once one is unlocked.
+                  if (state.unlocked.isNotEmpty) ...[
+                    Label(l.settingsBackground),
+                    _segment<Egg?>(
+                      {
+                        null: l.settingsBackgroundOff,
+                        if (state.unlocked.contains(Egg.hourglass))
+                          Egg.hourglass: l.backgroundHourglass,
+                        if (state.unlocked.contains(Egg.purely))
+                          Egg.purely: l.backgroundPurely,
+                        if (state.unlocked.contains(Egg.sakura))
+                          Egg.sakura: l.backgroundSakura,
+                      },
+                      state.backdrop,
+                      state.setBackdrop,
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                  Label(l.settingsAbout),
+                  _page(context, l.settingsDisclaimer, const DisclaimerPage()),
+                  _page(context, 'Hakase Studio', const StudioPage()),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.settingsEnterCode),
+                    trailing: Icon(
+                      Icons.chevron_right,
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
+                    onTap: () => _enterCode(context),
                   ),
-                  const SizedBox(height: 24),
                 ],
-                const Label('About'),
-                _page(context, 'Disclaimer', const DisclaimerPage()),
-                _page(context, 'Hakase Studio', const StudioPage()),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Enter code'),
-                  trailing: Icon(
-                    Icons.chevron_right,
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                  onTap: () => _enterCode(context),
-                ),
-              ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   static bool _wide(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -195,11 +202,12 @@ class SettingsPage extends StatelessWidget {
 
   /// Asks for a code and switches on what it opens.
   Future<void> _enterCode(BuildContext context) async {
+    final l = L.of(context);
     final field = TextEditingController();
     final code = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Enter code'),
+        title: Text(l.settingsEnterCode),
         content: TextField(
           controller: field,
           autofocus: true,
@@ -211,11 +219,11 @@ class SettingsPage extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, field.text),
-            child: const Text('OK'),
+            child: Text(l.ok),
           ),
         ],
       ),
@@ -230,10 +238,10 @@ class SettingsPage extends StatelessWidget {
       ..showSnackBar(
         SnackBar(
           content: Text(switch (e) {
-            Egg.hourglass => 'Hourglass background on',
-            Egg.purely => 'Purely background on',
-            Egg.sakura => 'Sakura background on',
-            null => "That code doesn't open anything",
+            Egg.hourglass => l.settingsBackgroundOn(l.backgroundHourglass),
+            Egg.purely => l.settingsBackgroundOn(l.backgroundPurely),
+            Egg.sakura => l.settingsBackgroundOn(l.backgroundSakura),
+            null => l.settingsCodeWrong,
           }),
         ),
       );

@@ -1,0 +1,1406 @@
+{
+  "@@locale": "en",
+  "appTitle": "Tsom",
+  "@appTitle": {
+    "description": "The app's name. Keep it as Tsom in every language."
+  },
+  "durationMinutes": "{minutes}m",
+  "@durationMinutes": {
+    "description": "A length of time under an hour, shown throughout the app (timer, log, charts). Keep it short.",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "durationHours": "{hours}h",
+  "@durationHours": {
+    "description": "A length of time in whole hours, shown on the stage bar, chart axes and in the log. Keep it short.",
+    "placeholders": {
+      "hours": {
+        "type": "String",
+        "example": "18"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours}h {minutes}m",
+  "@durationHoursMinutes": {
+    "description": "A length of time in hours and minutes, shown throughout the app. Keep it short.",
+    "placeholders": {
+      "hours": {
+        "type": "String",
+        "example": "18"
+      },
+      "minutes": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "durationDaysHours": "{days}d {hours}h",
+  "@durationDaysHours": {
+    "description": "A length of time in days and hours, shown throughout the app. Keep it short.",
+    "placeholders": {
+      "days": {
+        "type": "String",
+        "example": "3"
+      },
+      "hours": {
+        "type": "String",
+        "example": "4"
+      }
+    }
+  },
+  "durationDaysHoursMinutes": "{days}d {hours}h {minutes}m",
+  "@durationDaysHoursMinutes": {
+    "description": "A length of time in days, hours and minutes, for example in the message after ending a fast. Keep it short.",
+    "placeholders": {
+      "days": {
+        "type": "String",
+        "example": "2"
+      },
+      "hours": {
+        "type": "String",
+        "example": "15"
+      },
+      "minutes": {
+        "type": "String",
+        "example": "41"
+      }
+    }
+  },
+  "durationDaysClock": "{days}d {clock}",
+  "@durationDaysClock": {
+    "description": "Whole days before a clock time, for time spent in the current stage. Keep it short.",
+    "placeholders": {
+      "days": {
+        "type": "String",
+        "example": "2"
+      },
+      "clock": {
+        "type": "String",
+        "example": "04:04:12"
+      }
+    }
+  },
+  "unitG": "{value} g",
+  "@unitG": {
+    "description": "A mass in grams.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "350"
+      }
+    }
+  },
+  "unitKg": "{value} kg",
+  "@unitKg": {
+    "description": "A mass in kilograms.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.50"
+      }
+    }
+  },
+  "unitOz": "{value} oz",
+  "@unitOz": {
+    "description": "A mass in ounces (imperial units).",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "8.2"
+      }
+    }
+  },
+  "unitLb": "{value} lb",
+  "@unitLb": {
+    "description": "A mass in pounds (imperial units).",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.00"
+      }
+    }
+  },
+  "unitMg": "{value} mg",
+  "@unitMg": {
+    "description": "A mass in milligrams, for sodium.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "850"
+      }
+    }
+  },
+  "unitKcal": "{value} kcal",
+  "@unitKcal": {
+    "description": "Energy in kilocalories (food calories).",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "2,150"
+      }
+    }
+  },
+  "formatDate": "EEE d MMM",
+  "@formatDate": {
+    "description": "How a short date is written, as an intl DateFormat pattern: EEE is the short weekday, d the day, MMM the short month. Reorder or change it to suit your language, for example \"MMMd日(EEE)\" in Japanese. Shows as \"Fri 18 Dec\" in English."
+  },
+  "formatMonthYear": "MMMM y",
+  "@formatMonthYear": {
+    "description": "How the month and year above the calendar are written, as an intl DateFormat pattern: MMMM is the month name, y the year. Shows as \"December 2026\" in English."
+  },
+  "formatDateTime": "{date}, {time}",
+  "@formatDateTime": {
+    "description": "A date and a time together, as in the log and the timer.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Fri 18 Dec"
+      },
+      "time": {
+        "type": "String",
+        "example": "21:59"
+      }
+    }
+  },
+  "csvEmpty": "Empty file",
+  "@csvEmpty": {
+    "description": "Message when the CSV file picked for import is empty."
+  },
+  "csvNotExport": "Not a fasting export",
+  "@csvNotExport": {
+    "description": "Message when the CSV file picked for import is not one this app exported."
+  },
+  "stageFedName": "Fed",
+  "@stageFedName": {
+    "description": "Name of the fasting stage that starts at 0 hours. Shown on the timer's stage card, in the log, and as a notification title."
+  },
+  "stageFedDetail": "Your body is digesting your last meal. Insulin is high and sugar from food is the main fuel; the extra is stored as glycogen and fat.",
+  "@stageFedDetail": {
+    "description": "What happens in the body during the 'Fed' stage. Shown on the timer's stage card."
+  },
+  "stageFedBenefit": "A good meal now carries you a long way. Protein and fibre in it mean steadier energy and less hunger in the hours ahead.",
+  "@stageFedBenefit": {
+    "description": "The good of being in the 'Fed' stage. Shown on the timer's stage card while the user holds it down."
+  },
+  "stageGlucoseName": "Glucose mode",
+  "@stageGlucoseName": {
+    "description": "Name of the fasting stage that starts at 4 hours. Shown on the timer's stage card, in the log, and as a notification title."
+  },
+  "stageGlucoseDetail": "Digestion is done and insulin falls. The liver releases stored glycogen to keep blood sugar steady.",
+  "@stageGlucoseDetail": {
+    "description": "What happens in the body during the 'Glucose mode' stage. Shown on the timer's stage card."
+  },
+  "stageGlucoseBenefit": "Blood sugar and insulin settle. With insulin down, the body can start reaching for stored energy, and your gut gets a rest.",
+  "@stageGlucoseBenefit": {
+    "description": "The good of being in the 'Glucose mode' stage. Shown on the timer's stage card while the user holds it down."
+  },
+  "stageFatBurningName": "Fat burning",
+  "@stageFatBurningName": {
+    "description": "Name of the fasting stage that starts at 12 hours. Shown on the timer's stage card, in the log, and as a notification title."
+  },
+  "stageFatBurningDetail": "Liver glycogen runs low. Fat cells release fatty acids, which become the main fuel.",
+  "@stageFatBurningDetail": {
+    "description": "What happens in the body during the 'Fat burning' stage. Shown on the timer's stage card."
+  },
+  "stageFatBurningBenefit": "You are running on your own fat stores now. Many people notice steadier energy and fewer cravings from here.",
+  "@stageFatBurningBenefit": {
+    "description": "The good of being in the 'Fat burning' stage. Shown on the timer's stage card while the user holds it down."
+  },
+  "stageKetosisName": "Ketosis",
+  "@stageKetosisName": {
+    "description": "Name of the fasting stage that starts at 18 hours. Shown on the timer's stage card, in the log, and as a notification title."
+  },
+  "stageKetosisDetail": "The liver turns fat into ketones, a fuel the brain can use in place of glucose. Hunger often eases.",
+  "@stageKetosisDetail": {
+    "description": "What happens in the body during the 'Ketosis' stage. Shown on the timer's stage card."
+  },
+  "stageKetosisBenefit": "Ketones are a clean, steady fuel for the brain. Many people report clearer focus and calmer hunger, and insulin sensitivity improves.",
+  "@stageKetosisBenefit": {
+    "description": "The good of being in the 'Ketosis' stage. Shown on the timer's stage card while the user holds it down."
+  },
+  "stageAutophagyName": "Autophagy",
+  "@stageAutophagyName": {
+    "description": "Name of the fasting stage that starts at 24 hours. Shown on the timer's stage card, in the log, and as a notification title."
+  },
+  "stageAutophagyDetail": "Cells step up autophagy, breaking down and recycling worn-out parts. Ketones keep rising.",
+  "@stageAutophagyDetail": {
+    "description": "What happens in the body during the 'Autophagy' stage. Shown on the timer's stage card."
+  },
+  "stageAutophagyBenefit": "Your cells are clearing out damaged parts and rebuilding. In studies, autophagy is linked with healthy ageing.",
+  "@stageAutophagyBenefit": {
+    "description": "The good of being in the 'Autophagy' stage. Shown on the timer's stage card while the user holds it down."
+  },
+  "stageGrowthHormoneName": "Growth hormone",
+  "@stageGrowthHormoneName": {
+    "description": "Name of the fasting stage that starts at 48 hours. Shown on the timer's stage card, in the log, and as a notification title."
+  },
+  "stageGrowthHormoneDetail": "Growth hormone rises several times over, helping to keep muscle while fat is burned. Insulin is at its lowest.",
+  "@stageGrowthHormoneDetail": {
+    "description": "What happens in the body during the 'Growth hormone' stage. Shown on the timer's stage card."
+  },
+  "stageGrowthHormoneBenefit": "Growth hormone protects your muscle and supports repair, and markers of inflammation often fall during longer fasts.",
+  "@stageGrowthHormoneBenefit": {
+    "description": "The good of being in the 'Growth hormone' stage. Shown on the timer's stage card while the user holds it down."
+  },
+  "stageImmuneName": "Immune renewal",
+  "@stageImmuneName": {
+    "description": "Name of the fasting stage that starts at 72 hours. Shown on the timer's stage card, in the log, and as a notification title."
+  },
+  "stageImmuneDetail": "Studies suggest old immune cells are broken down and stem cells begin to replace them. Supervision is advised from here.",
+  "@stageImmuneDetail": {
+    "description": "What happens in the body during the 'Immune renewal' stage. Shown on the timer's stage card."
+  },
+  "stageImmuneBenefit": "In studies of longer fasts, the immune system is refreshed: old white blood cells are cleared and new ones made once you eat again.",
+  "@stageImmuneBenefit": {
+    "description": "The good of being in the 'Immune renewal' stage. Shown on the timer's stage card while the user holds it down."
+  },
+  "stageFatAdaptedName": "Fat adapted",
+  "@stageFatAdaptedName": {
+    "description": "Name of the fasting stage that starts at 120 hours. Shown on the timer's stage card, in the log, and as a notification title."
+  },
+  "stageFatAdaptedDetail": "The brain now runs mostly on ketones and protein breakdown slows to spare muscle. Fast this long only under medical care.",
+  "@stageFatAdaptedDetail": {
+    "description": "What happens in the body during the 'Fat adapted' stage. Shown on the timer's stage card."
+  },
+  "stageFatAdaptedBenefit": "Your body now runs smoothly on fat and ketones while sparing protein, a stage few people ever reach.",
+  "@stageFatAdaptedBenefit": {
+    "description": "The good of being in the 'Fat adapted' stage. Shown on the timer's stage card while the user holds it down."
+  },
+  "stageRangeBetween": "{from}–{to}h",
+  "@stageRangeBetween": {
+    "description": "The hours a fasting stage covers, after its name on the timer's stage card. Keep it short.",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "12"
+      },
+      "to": {
+        "type": "String",
+        "example": "18"
+      }
+    }
+  },
+  "stageRangeFrom": "{from}h+",
+  "@stageRangeFrom": {
+    "description": "The hours the last fasting stage covers: from this hour on, with no end. After its name on the timer's stage card.",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "120"
+      }
+    }
+  },
+  "notifyChannel": "Stages and goal",
+  "@notifyChannel": {
+    "description": "Name of the app's notification channel, shown in Android's notification settings for the app."
+  },
+  "notifyStageLong": "{hours} hours. Drink water and replenish electrolytes. Fasting this long should be supervised.",
+  "@notifyStageLong": {
+    "description": "Notification text when a stage starts at 72 hours or later. The title is the stage name.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "notifyStageDay": "{hours} hours. Drink water and replenish electrolytes.",
+  "@notifyStageDay": {
+    "description": "Notification text when a stage starts at 24 to 71 hours. The title is the stage name.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "notifyStage": "{hours} hours",
+  "@notifyStage": {
+    "description": "Notification text when a stage starts before 24 hours. The title is the stage name.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "notifyGoalReached": "Goal reached",
+  "@notifyGoalReached": {
+    "description": "Notification title when the fast reaches its goal."
+  },
+  "presetEveningName": "Until evening",
+  "@presetEveningName": {
+    "description": "A fast goal: until 6 pm (or the next day's 6 pm if that is under 4 hours away). Shown in the goal list and the log."
+  },
+  "presetEveningRef": "Judges 20:26",
+  "@presetEveningRef": {
+    "description": "Bible reference under the 'Until evening' goal. Use the book name and verse numbering of a standard Bible in your language."
+  },
+  "presetEvenName": "Even to even",
+  "@presetEvenName": {
+    "description": "A fast goal: 24 hours, evening to evening. Shown in the goal list and the log."
+  },
+  "presetEvenRef": "Leviticus 23:32",
+  "@presetEvenRef": {
+    "description": "Bible reference under the 'Even to even' goal. Use the book name and verse numbering of a standard Bible in your language."
+  },
+  "presetThreeName": "Three days",
+  "@presetThreeName": {
+    "description": "A fast goal: 72 hours. Shown in the goal list and the log."
+  },
+  "presetThreeRef": "Esther 4:16",
+  "@presetThreeRef": {
+    "description": "Bible reference under the 'Three days' goal. Use the book name and verse numbering of a standard Bible in your language."
+  },
+  "presetSevenName": "Seven days",
+  "@presetSevenName": {
+    "description": "A fast goal: 7 days. Shown in the goal list and the log."
+  },
+  "presetSevenRef": "1 Samuel 31:13",
+  "@presetSevenRef": {
+    "description": "Bible reference under the 'Seven days' goal. Use the book name and verse numbering of a standard Bible in your language."
+  },
+  "presetOwnName": "Own goal",
+  "@presetOwnName": {
+    "description": "A fast goal the user sets themselves. Shown in the goal list and the log."
+  },
+  "presetOpenName": "No goal",
+  "@presetOpenName": {
+    "description": "Fasting with no goal. Shown in the goal list and the log."
+  },
+  "presetDanielName": "Daniel fast",
+  "@presetDanielName": {
+    "description": "A 21-day fast eating only vegetables and water (Daniel 10:2-3). Shown in the goal list and the log."
+  },
+  "presetDanielRef": "Daniel 10:2–3",
+  "@presetDanielRef": {
+    "description": "Bible reference under the 'Daniel fast' goal. Use the book name and verse numbering of a standard Bible in your language."
+  },
+  "activitySedentary": "Sedentary",
+  "@activitySedentary": {
+    "description": "Activity level on the Body screen: about 500 steps a day."
+  },
+  "activityLight": "Light",
+  "@activityLight": {
+    "description": "Activity level on the Body screen: about 3,500 steps a day."
+  },
+  "activityModerate": "Moderate",
+  "@activityModerate": {
+    "description": "Activity level on the Body screen: about 6,000 steps a day."
+  },
+  "activityActive": "Active",
+  "@activityActive": {
+    "description": "Activity level on the Body screen: about 10,000 steps a day."
+  },
+  "errorStartFuture": "Start can't be in the future",
+  "@errorStartFuture": {
+    "description": "Error when the user moves the running fast's start to a time that hasn't come yet."
+  },
+  "errorOverlapsEarlier": "Overlaps an earlier fast",
+  "@errorOverlapsEarlier": {
+    "description": "Error when the user moves the running fast's start back over an earlier fast in the log."
+  },
+  "errorEndBeforeStart": "End must be after start",
+  "@errorEndBeforeStart": {
+    "description": "Error when editing a fast in the log and its end is not after its start."
+  },
+  "errorEndFuture": "End can't be in the future",
+  "@errorEndFuture": {
+    "description": "Error when editing a fast in the log and its end is a time that hasn't come yet."
+  },
+  "errorOverlapsAnother": "Overlaps another fast",
+  "@errorOverlapsAnother": {
+    "description": "Error when editing a fast in the log so that it overlaps another fast."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the Settings page."
+  },
+  "settingsTheme": "Theme",
+  "@settingsTheme": {
+    "description": "Settings: heading over the theme choice (light, dark, dynamic)."
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Settings, Theme: a light theme. A short button label."
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Settings, Theme: a dark theme. A short button label."
+  },
+  "settingsThemeDynamic": "Dynamic",
+  "@settingsThemeDynamic": {
+    "description": "Settings, Theme: follows the phone light or dark, coloured by the current fasting stage. A short button label."
+  },
+  "settingsColours": "Colours",
+  "@settingsColours": {
+    "description": "Settings: heading over the colour palette choice."
+  },
+  "settingsColoursStandard": "Standard",
+  "@settingsColoursStandard": {
+    "description": "Settings, Colours: the standard palette. A short button label."
+  },
+  "settingsColoursColourBlind": "Colour-blind",
+  "@settingsColoursColourBlind": {
+    "description": "Settings, Colours: a palette safe for colour blindness. A short button label."
+  },
+  "settingsStyle": "Style",
+  "@settingsStyle": {
+    "description": "Settings: heading over how the stage bar and charts are drawn."
+  },
+  "settingsStyleGradient": "Gradient",
+  "@settingsStyleGradient": {
+    "description": "Settings, Style: colours blend smoothly. A short button label; four share one row."
+  },
+  "settingsStyleDithered": "Dithered",
+  "@settingsStyleDithered": {
+    "description": "Settings, Style: square pixels in a dither pattern, like old computer graphics. A short button label; four share one row."
+  },
+  "settingsStyleDots": "Dots",
+  "@settingsStyleDots": {
+    "description": "Settings, Style: round dots. A short button label; four share one row."
+  },
+  "settingsStylePlain": "Plain",
+  "@settingsStylePlain": {
+    "description": "Settings, Style: solid colours, one per stage. A short button label; four share one row."
+  },
+  "settingsTimer": "Timer",
+  "@settingsTimer": {
+    "description": "Settings: heading over the choice of digits for the timer."
+  },
+  "settingsTimerStandard": "Standard",
+  "@settingsTimerStandard": {
+    "description": "Settings, Timer: the app's own type for the timer digits. A short button label."
+  },
+  "settingsTimerDigital": "Digital",
+  "@settingsTimerDigital": {
+    "description": "Settings, Timer: seven-segment digits, like a digital clock. A short button label."
+  },
+  "settingsTimerDots": "Dots",
+  "@settingsTimerDots": {
+    "description": "Settings, Timer: digits drawn from round dots. A short button label."
+  },
+  "settingsBeyondGoal": "Show stages beyond my goal",
+  "@settingsBeyondGoal": {
+    "description": "Settings: switch. When on, the timer's stage bar shows stages past the fast's goal."
+  },
+  "settingsGraphStages": "Show stages on graphs",
+  "@settingsGraphStages": {
+    "description": "Settings: switch. When on, the timer's charts show the fasting stages as faint bands."
+  },
+  "settingsWarningBackground": "Warning background",
+  "@settingsWarningBackground": {
+    "description": "Settings: switch, shown only once a fast passes 72 hours. Turns the red warning background off for this fast."
+  },
+  "settingsWarningBackgroundDetail": "Red background past 72 hours",
+  "@settingsWarningBackgroundDetail": {
+    "description": "Settings: the line under the Warning background switch."
+  },
+  "settingsBackground": "Background",
+  "@settingsBackground": {
+    "description": "Settings: heading over the hidden backgrounds, shown once one is unlocked."
+  },
+  "settingsBackgroundOff": "Off",
+  "@settingsBackgroundOff": {
+    "description": "Settings, Background: no hidden background. A short button label."
+  },
+  "backgroundHourglass": "Hourglass",
+  "@backgroundHourglass": {
+    "description": "Name of a hidden background: a turning 3D hourglass. A short button label in Settings, also in messages."
+  },
+  "backgroundPurely": "Purely",
+  "@backgroundPurely": {
+    "description": "Name of a hidden background, a flame from Purely, a game by Hakase Studio. A product name: usually left as it is. A short button label in Settings, also in messages."
+  },
+  "backgroundSakura": "Sakura",
+  "@backgroundSakura": {
+    "description": "Name of a hidden background: cherry blossom falling. A short button label in Settings, also in messages."
+  },
+  "settingsAbout": "About",
+  "@settingsAbout": {
+    "description": "Settings: heading over the links to the disclaimer and the studio page."
+  },
+  "settingsDisclaimer": "Disclaimer",
+  "@settingsDisclaimer": {
+    "description": "Settings: link to the disclaimer page. Also that page's title."
+  },
+  "settingsEnterCode": "Enter code",
+  "@settingsEnterCode": {
+    "description": "Settings: opens a box for a secret code that unlocks a hidden background. Also that box's title."
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Button that closes a dialog without doing anything."
+  },
+  "ok": "OK",
+  "@ok": {
+    "description": "Button that confirms a dialog."
+  },
+  "settingsBackgroundOn": "{name} background on",
+  "@settingsBackgroundOn": {
+    "description": "Message after a right code is entered in Settings: the hidden background it unlocked is now shown.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Sakura"
+      }
+    }
+  },
+  "settingsCodeWrong": "That code doesn't open anything",
+  "@settingsCodeWrong": {
+    "description": "Message after a code that unlocks nothing is entered in Settings."
+  },
+  "aboutNotMedicalAdvice": "Not medical advice",
+  "@aboutNotMedicalAdvice": {
+    "description": "Disclaimer page: heading."
+  },
+  "aboutEstimates": "This app does not give medical advice. Stages, charts and figures are estimates based on published research and on what you enter. They may not be right for you.",
+  "@aboutEstimates": {
+    "description": "Disclaimer page: paragraph under Not medical advice."
+  },
+  "aboutTalkToDoctor": "Talk to a doctor before fasting, and stop if you feel faint, confused or unwell. Fasting longer than 72 hours should be supervised.",
+  "@aboutTalkToDoctor": {
+    "description": "Disclaimer page: paragraph under Not medical advice."
+  },
+  "aboutDoNotFast": "Do not fast if you are pregnant or breastfeeding, under 18, have diabetes or take insulin or other glucose-lowering medication, or have had an eating disorder, unless a doctor supervises it.",
+  "@aboutDoNotFast": {
+    "description": "Disclaimer page: paragraph under Not medical advice."
+  },
+  "aboutRefeeding": "After a fast of three days or more, start with small, light meals. Eating normally straight away can be dangerous (refeeding syndrome).",
+  "@aboutRefeeding": {
+    "description": "Disclaimer page: paragraph under Not medical advice."
+  },
+  "aboutMachinery": "Operating machinery or lifting heavy objects is not recommended during a prolonged fast.",
+  "@aboutMachinery": {
+    "description": "Disclaimer page: paragraph under Not medical advice."
+  },
+  "aboutMedications": "Fasting can affect how some medications work. If you take any, check with your doctor or pharmacist first.",
+  "@aboutMedications": {
+    "description": "Disclaimer page: paragraph under Not medical advice."
+  },
+  "aboutNoWarranty": "No warranty",
+  "@aboutNoWarranty": {
+    "description": "Disclaimer page: heading."
+  },
+  "aboutAsIs": "This app is provided as is, without warranty of any kind.",
+  "@aboutAsIs": {
+    "description": "Disclaimer page: paragraph under No warranty."
+  },
+  "aboutNotLiable": "Hakase Studio and the app's contributors are not liable for any harm, loss or damage arising from its use.",
+  "@aboutNotLiable": {
+    "description": "Disclaimer page: paragraph under No warranty. Hakase Studio is the company name: keep it as it is."
+  },
+  "aboutMadeBy": "Made by Hakase Studio. Free and open source under the GNU General Public License, version 3. We welcome pull requests.",
+  "@aboutMadeBy": {
+    "description": "Studio page (Settings > Hakase Studio): first paragraph. Hakase Studio is the company name: keep it as it is."
+  },
+  "aboutYourData": "Your data",
+  "@aboutYourData": {
+    "description": "Studio page: heading over what the app does with data."
+  },
+  "aboutNoData": "This app collects no data at all. It has no internet access, no accounts, no analytics and no ads. All data is saved in a small local database which can be exported by the user.",
+  "@aboutNoData": {
+    "description": "Studio page: paragraph under Your data."
+  },
+  "aboutLibraries": "Open source libraries",
+  "@aboutLibraries": {
+    "description": "Studio page: heading over the list of libraries the app uses and their licences."
+  },
+  "aboutAllLicences": "All licences",
+  "@aboutAllLicences": {
+    "description": "Studio page: button that opens the full list of licences."
+  },
+  "aboutOtherApps": "Check out our other apps!",
+  "@aboutOtherApps": {
+    "description": "Studio page: heading over the link to the studio website."
+  },
+  "unlockedHourglass": "You held a fast for 72 hours and unlocked a hidden background. Change it in Settings.",
+  "@unlockedHourglass": {
+    "description": "Message after a fast held for 72 hours unlocks a hidden background."
+  },
+  "unlockedPurely": "You completed even to even, until evening and three days and unlocked a hidden background. Change it in Settings.",
+  "@unlockedPurely": {
+    "description": "Message after completing the Even to even, Until evening and Three days goals unlocks a hidden background. Use the same goal names as presetEvenName, presetEveningName and presetThreeName."
+  },
+  "disclaimerDialogTitle": "Estimates only",
+  "@disclaimerDialogTitle": {
+    "description": "Title of the dialog shown the first time the Body screen opens."
+  },
+  "disclaimerDialogText": "Figures in this app are estimates, not medical advice. Talk to a doctor before fasting, especially if you are pregnant, diabetic, underweight or take medication.",
+  "@disclaimerDialogText": {
+    "description": "Text of the dialog shown the first time the Body screen opens."
+  },
+  "tabFast": "Fast",
+  "@tabFast": {
+    "description": "Navigation tab for the timer screen. A short noun: one word if possible."
+  },
+  "tabLog": "Log",
+  "@tabLog": {
+    "description": "Navigation tab for the history of fasts. A short noun: one word if possible."
+  },
+  "tabBody": "Body",
+  "@tabBody": {
+    "description": "Navigation tab for body details and estimates. A short noun: one word if possible."
+  },
+  "chartAt": "at {time}",
+  "@chartAt": {
+    "description": "On a timer chart, after the figure, while a finger is on the chart: the time into the fast that the figure is for.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "18h 42m"
+      }
+    }
+  },
+  "dayNumber": "Day {day}",
+  "@dayNumber": {
+    "description": "A day of a Daniel fast, at the ends of a chart's axis and at the start of the Daniel fast's bar. Keep it short.",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "21"
+      }
+    }
+  },
+  "chartDay": "day {day}",
+  "@chartDay": {
+    "description": "On a Daniel fast's chart, after \"at\" (chartAt) while a finger is on the chart: a whole day into the fast.",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "chartDayHours": "day {day}, {hours}h",
+  "@chartDayHours": {
+    "description": "On a Daniel fast's chart, after \"at\" (chartAt) while a finger is on the chart: days and hours into the fast.",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "3"
+      },
+      "hours": {
+        "type": "String",
+        "example": "14"
+      }
+    }
+  },
+  "chartShow": "Show {view}",
+  "@chartShow": {
+    "description": "Screen reader label for the small button on a timer chart that swaps it to its other view.",
+    "placeholders": {
+      "view": {
+        "type": "String",
+        "example": "Ketones"
+      }
+    }
+  },
+  "warningWord": "WARNING",
+  "@warningWord": {
+    "description": "The word repeated across the red background shown past 72 hours of fasting. Capitals if your language has them."
+  },
+  "waitUnderstand": "I understand",
+  "@waitUnderstand": {
+    "description": "Button on a warning dialog, once it can be pressed."
+  },
+  "waitUnderstandCount": "I understand ({seconds})",
+  "@waitUnderstandCount": {
+    "description": "Button on a warning dialog, counting down the seconds until it can be pressed.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "logPreviousMonth": "Previous month",
+  "@logPreviousMonth": {
+    "description": "Log: tooltip on the button that shows the month before."
+  },
+  "logNextMonth": "Next month",
+  "@logNextMonth": {
+    "description": "Log: tooltip on the button that shows the month after."
+  },
+  "logData": "Data",
+  "@logData": {
+    "description": "Log: tooltip on the menu button with the export and import items."
+  },
+  "logExport": "Export CSV",
+  "@logExport": {
+    "description": "Log menu: saves every fast and setting to a CSV file (a spreadsheet file)."
+  },
+  "logImport": "Import CSV",
+  "@logImport": {
+    "description": "Log menu: reads fasts and settings from a CSV file the app exported."
+  },
+  "logFasts": "Fasts",
+  "@logFasts": {
+    "description": "Log: label over the number of fasts finished in the month shown. Three such labels share a row."
+  },
+  "logTotal": "Total",
+  "@logTotal": {
+    "description": "Log: label over the total time fasted in the month shown. Three such labels share a row."
+  },
+  "logLongest": "Longest",
+  "@logLongest": {
+    "description": "Log: label over the longest fast in the month shown. Three such labels share a row."
+  },
+  "logStageHours": "Hours in each stage",
+  "@logStageHours": {
+    "description": "Log: heading over the hours spent in each fasting stage."
+  },
+  "logMonth": "Month",
+  "@logMonth": {
+    "description": "Log: small button. Hours in each stage for the month shown."
+  },
+  "logDay": "Day",
+  "@logDay": {
+    "description": "Log: small button, in place of Month when a day is picked. Hours in each stage for that day."
+  },
+  "logAllTime": "Total",
+  "@logAllTime": {
+    "description": "Log: small button beside Month or Day. Hours in each stage over every fast ever."
+  },
+  "logNoFasts": "No fasts",
+  "@logNoFasts": {
+    "description": "Log: shown in place of a list or chart when there are no fasts to show."
+  },
+  "logThisMonth": "This month",
+  "@logThisMonth": {
+    "description": "Log: heading over the list of fasts in the month shown."
+  },
+  "logRunning": "Running",
+  "@logRunning": {
+    "description": "Log: in place of the goal name on the fast that is still going."
+  },
+  "logFrom": "{start} – {end}",
+  "@logFrom": {
+    "description": "Log: when a fast started and ended, shown when the fast is tapped.",
+    "placeholders": {
+      "start": {
+        "type": "String",
+        "example": "Fri 18 Dec, 21:59"
+      },
+      "end": {
+        "type": "String",
+        "example": "Sat 19 Dec, 18:00"
+      }
+    }
+  },
+  "logNow": "now",
+  "@logNow": {
+    "description": "Log: the end of a fast still going, in place of a date (in logFrom)."
+  },
+  "logEdit": "Edit",
+  "@logEdit": {
+    "description": "Log: button under a tapped fast that changes its start and end."
+  },
+  "logDelete": "Delete",
+  "@logDelete": {
+    "description": "Log: button under a tapped fast that deletes it. Also the button that confirms it."
+  },
+  "logEditTitle": "Edit fast",
+  "@logEditTitle": {
+    "description": "Title of the dialog that changes a finished fast's start and end."
+  },
+  "logStart": "Start",
+  "@logStart": {
+    "description": "Edit fast dialog: label before the date and time the fast started."
+  },
+  "logEnd": "End",
+  "@logEnd": {
+    "description": "Edit fast dialog: label before the date and time the fast ended."
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Button that saves the changes in a dialog."
+  },
+  "logDeleteTitle": "Delete this fast?",
+  "@logDeleteTitle": {
+    "description": "Title of the dialog that asks before deleting a fast."
+  },
+  "logDeleteText": "{length}, {start}",
+  "@logDeleteText": {
+    "description": "Text of the dialog that asks before deleting a fast: its length and when it started.",
+    "placeholders": {
+      "length": {
+        "type": "String",
+        "example": "18h 42m"
+      },
+      "start": {
+        "type": "String",
+        "example": "Fri 18 Dec, 21:59"
+      }
+    }
+  },
+  "logExported": "Exported",
+  "@logExported": {
+    "description": "Message after the CSV export is saved."
+  },
+  "logExportFailed": "Export failed",
+  "@logExportFailed": {
+    "description": "Message when the CSV export could not be saved."
+  },
+  "logImported": "{count, plural, =1{Imported {count} fast} other{Imported {count} fasts}}",
+  "@logImported": {
+    "description": "Message after a CSV import: how many fasts were added.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "logImportedSkipped": "Imported {added}, skipped {skipped}",
+  "@logImportedSkipped": {
+    "description": "Message after a CSV import that skipped some rows (fasts already in the log, or rows it could not read).",
+    "placeholders": {
+      "added": {
+        "type": "int",
+        "example": "3"
+      },
+      "skipped": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "logImportFailed": "Import failed",
+  "@logImportFailed": {
+    "description": "Message when the CSV file could not be read."
+  },
+  "bodyMetric": "Metric",
+  "@bodyMetric": {
+    "description": "Body: button choosing metric units (kg, cm, km). Two share half a row."
+  },
+  "bodyImperial": "Imperial",
+  "@bodyImperial": {
+    "description": "Body: button choosing imperial units (lb, ft, in, mi). Two share half a row."
+  },
+  "bodyMale": "Male",
+  "@bodyMale": {
+    "description": "Body: button choosing male, for the calorie estimates. Two share half a row."
+  },
+  "bodyFemale": "Female",
+  "@bodyFemale": {
+    "description": "Body: button choosing female, for the calorie estimates. Two share half a row."
+  },
+  "bodyAge": "Age",
+  "@bodyAge": {
+    "description": "Body: label of the age field."
+  },
+  "bodyYears": "years",
+  "@bodyYears": {
+    "description": "Body: unit after the number in the age field."
+  },
+  "bodyWeight": "Weight",
+  "@bodyWeight": {
+    "description": "Body: label of the weight field."
+  },
+  "suffixKg": "kg",
+  "@suffixKg": {
+    "description": "Body: unit after the number in the weight field, metric."
+  },
+  "suffixLb": "lb",
+  "@suffixLb": {
+    "description": "Body: unit after the number in the weight field, imperial."
+  },
+  "bodyHeight": "Height",
+  "@bodyHeight": {
+    "description": "Body: label of the height field."
+  },
+  "suffixFt": "ft",
+  "@suffixFt": {
+    "description": "Body: unit after the feet part of the height, imperial."
+  },
+  "suffixIn": "in",
+  "@suffixIn": {
+    "description": "Body: unit after the inches part of the height, imperial."
+  },
+  "suffixCm": "cm",
+  "@suffixCm": {
+    "description": "Body: unit after the number in the height field, metric."
+  },
+  "bodyFatField": "Body fat %",
+  "@bodyFatField": {
+    "description": "Body: label of the body fat field, a percentage."
+  },
+  "bodyFatHint": "~{percent}",
+  "@bodyFatHint": {
+    "description": "Body: hint in the empty body fat field, the app's estimate. The ~ means about.",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "24"
+      }
+    }
+  },
+  "bodySteps": "Steps per day",
+  "@bodySteps": {
+    "description": "Body: label of the field for steps walked a day."
+  },
+  "bodyDailyCalories": "Daily calories burned",
+  "@bodyDailyCalories": {
+    "description": "Body: heading over the daily calorie burn."
+  },
+  "bodyIncomplete": "Enter age, height, weight, and sex or body fat %",
+  "@bodyIncomplete": {
+    "description": "Body: shown in place of the estimates until enough details are entered."
+  },
+  "bodyEstimateFromDetails": "Estimate from your details above",
+  "@bodyEstimateFromDetails": {
+    "description": "Body: shown when the user typed in their own daily burn: the app's own estimate, for comparison."
+  },
+  "bodyUseEstimate": "Use the estimate",
+  "@bodyUseEstimate": {
+    "description": "Body: button that drops the daily burn the user typed in and goes back to the app's estimate."
+  },
+  "bodyResting": "Resting",
+  "@bodyResting": {
+    "description": "Body: part of the daily burn, calories burned at rest."
+  },
+  "bodyRestingLean": "Resting, from lean mass",
+  "@bodyRestingLean": {
+    "description": "Body: part of the daily burn, calories burned at rest, worked out from lean mass when body fat is entered."
+  },
+  "bodyDailyLiving": "Daily living",
+  "@bodyDailyLiving": {
+    "description": "Body: part of the daily burn, calories for everyday movement other than walking."
+  },
+  "bodyWalking": "Walking, {distance}",
+  "@bodyWalking": {
+    "description": "Body: part of the daily burn, calories for walking the steps entered.",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "2.4 km"
+      }
+    }
+  },
+  "unitKm": "{value} km",
+  "@unitKm": {
+    "description": "A distance in kilometres.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "2.4"
+      }
+    }
+  },
+  "unitMi": "{value} mi",
+  "@unitMi": {
+    "description": "A distance in miles (imperial units).",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.5"
+      }
+    }
+  },
+  "bodyFatBurn": "Fat burn while fasting",
+  "@bodyFatBurn": {
+    "description": "Body: heading over the fat burn estimates."
+  },
+  "bodyPerHour": "{rate} per hour",
+  "@bodyPerHour": {
+    "description": "Body: fat burned in an hour.",
+    "placeholders": {
+      "rate": {
+        "type": "String",
+        "example": "9.3 g"
+      }
+    }
+  },
+  "bodyRightNow": "Right now",
+  "@bodyRightNow": {
+    "description": "Body: fat burn at this point of the running fast."
+  },
+  "bodyPerDay": "Per day",
+  "@bodyPerDay": {
+    "description": "Body: fat burned in a day of fasting."
+  },
+  "bodyFat": "Body fat",
+  "@bodyFat": {
+    "description": "Body: the body fat the user entered, as mass and percentage."
+  },
+  "bodyFatEstimated": "Body fat, estimated",
+  "@bodyFatEstimated": {
+    "description": "Body: the body fat the app estimated, as mass and percentage."
+  },
+  "bodyFatValue": "{mass}, {percent}%",
+  "@bodyFatValue": {
+    "description": "Body: body fat as a mass and a percentage of body weight.",
+    "placeholders": {
+      "mass": {
+        "type": "String",
+        "example": "18.2 kg"
+      },
+      "percent": {
+        "type": "String",
+        "example": "24"
+      }
+    }
+  },
+  "bodyShareBurned": "Share burned per day",
+  "@bodyShareBurned": {
+    "description": "Body: the share of the body's fat burned in a day of fasting."
+  },
+  "bodyTbfLoss": "TBF loss per day",
+  "@bodyTbfLoss": {
+    "description": "Body: how many percentage points total body fat (TBF) falls in a day of fasting."
+  },
+  "unitPercent": "{value}%",
+  "@unitPercent": {
+    "description": "A percentage.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "0.52"
+      }
+    }
+  },
+  "suffixKcal": "kcal",
+  "@suffixKcal": {
+    "description": "Body: unit after the daily burn while it is typed over."
+  },
+  "bodyDailySemantics": "Daily calories burned, {kcal}. Edit",
+  "@bodyDailySemantics": {
+    "description": "Body: what a screen reader says for the daily burn, which can be tapped to type over it.",
+    "placeholders": {
+      "kcal": {
+        "type": "String",
+        "example": "2,150 kcal"
+      }
+    }
+  },
+  "timerStarted": "Started {date}",
+  "@timerStarted": {
+    "description": "Timer: bubble under the clock, shown when the clock is tapped: when the fast started. Tapping it changes the start.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Fri 18 Dec, 21:59"
+      }
+    }
+  },
+  "timerEndFast": "End fast",
+  "@timerEndFast": {
+    "description": "Timer: button that ends the running fast."
+  },
+  "timerStagePassed": "Passed · {length}",
+  "@timerStagePassed": {
+    "description": "Timer: on the card of a stage tapped on the bar, a stage the fast has already been through, and how long it lasted.",
+    "placeholders": {
+      "length": {
+        "type": "String",
+        "example": "6h 0m"
+      }
+    }
+  },
+  "timerStageIn": "in {time}",
+  "@timerStageIn": {
+    "description": "Timer: on the card of a stage tapped on the bar, a stage still to come: how long until it starts.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "3h 12m"
+      }
+    }
+  },
+  "timerAddDetails": "Add your details in Body to see estimates",
+  "@timerAddDetails": {
+    "description": "Timer: shown in place of the charts until the Body screen is filled in. \"Body\" is the tab name (tabBody)."
+  },
+  "chartFatLost": "Fat lost",
+  "@chartFatLost": {
+    "description": "Timer chart title, Daniel fast: fat lost so far. Keep it short: two charts share a row."
+  },
+  "chartTbf": "TBF %",
+  "@chartTbf": {
+    "description": "Timer chart title: total body fat (TBF) as a percentage of body weight. Also the name of the small button that swaps to this chart. Keep it short."
+  },
+  "chartWeightLost": "Weight lost",
+  "@chartWeightLost": {
+    "description": "Timer chart title: body weight lost so far. Keep it short: two charts share a row."
+  },
+  "chartVegEaten": "Veg eaten",
+  "@chartVegEaten": {
+    "description": "Timer chart title, Daniel fast: weight of vegetables eaten so far. Also the name of the small button that swaps to this chart. Keep it short."
+  },
+  "chartCalorieDeficit": "Calorie deficit",
+  "@chartCalorieDeficit": {
+    "description": "Timer chart title, Daniel fast: calories burned beyond what was eaten, so far. Keep it short: two charts share a row."
+  },
+  "chartDailyBurn": "Daily burn",
+  "@chartDailyBurn": {
+    "description": "Timer chart title, Daniel fast: calories burned a day. Also the name of the small button that swaps to this chart. Keep it short."
+  },
+  "chartDeficitShort": "Deficit",
+  "@chartDeficitShort": {
+    "description": "Small button on the Daily burn chart that swaps back to the Calorie deficit chart. Very short."
+  },
+  "chartLeanLost": "Lean lost",
+  "@chartLeanLost": {
+    "description": "Timer chart title, Daniel fast: lean tissue (muscle and organ) lost so far. Keep it short: two charts share a row."
+  },
+  "chartBmi": "BMI",
+  "@chartBmi": {
+    "description": "Timer chart title, Daniel fast: body mass index. Also the name of the small button that swaps to this chart. Keep it short."
+  },
+  "chartGlucoseUsed": "Glucose used",
+  "@chartGlucoseUsed": {
+    "description": "Timer chart title: stored glucose (glycogen) used so far. Keep it short: two charts share a row."
+  },
+  "chartTotalKcal": "Total kcal",
+  "@chartTotalKcal": {
+    "description": "Timer chart title: calories burned so far. Also the name of the small button that swaps to this chart. Keep it short."
+  },
+  "chartGlucoseShort": "Glucose",
+  "@chartGlucoseShort": {
+    "description": "Small button on the Total kcal chart that swaps back to the Glucose used chart. Very short."
+  },
+  "chartKetones": "Ketones",
+  "@chartKetones": {
+    "description": "Timer chart title: blood ketones. Also the name of the small button that swaps to this chart. Keep it short."
+  },
+  "unitMmolL": "{value} mmol/L",
+  "@unitMmolL": {
+    "description": "Blood ketones in millimoles per litre.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "1.2"
+      }
+    }
+  },
+  "chartInsulin": "Insulin",
+  "@chartInsulin": {
+    "description": "Timer chart title: blood insulin. Also the name of the small button that swaps to this chart. Keep it short."
+  },
+  "unitMicroIuMl": "{value} µIU/mL",
+  "@unitMicroIuMl": {
+    "description": "Blood insulin in micro international units per millilitre.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "4.5"
+      }
+    }
+  },
+  "chartFatBurned": "Fat burned",
+  "@chartFatBurned": {
+    "description": "Timer chart title: fat burned so far. Also the name of the small button that swaps to this chart. Keep it short."
+  },
+  "chartSodiumLost": "Sodium lost",
+  "@chartSodiumLost": {
+    "description": "Timer chart title: sodium lost in urine so far. Also the name of the small button that swaps to this chart. Keep it short."
+  },
+  "timerGoalDays": "{days, plural, =1{{days} day} other{{days} days}}",
+  "@timerGoalDays": {
+    "description": "Timer: the length of a goal in whole days, beside its name in the goal list. Only used for 2 days or more.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "timerSevenWarning": "A seven-day fast is a serious undertaking. Talk to a doctor or other health professional before you start, and fast under their supervision.",
+  "@timerSevenWarning": {
+    "description": "Dialog shown when the Seven days goal is picked. Its title is presetSevenName."
+  },
+  "timerLongerGoal": "Longer goal",
+  "@timerLongerGoal": {
+    "description": "Timer: heading of the list that moves the running fast to a longer goal."
+  },
+  "timerOwnLength": "Length",
+  "@timerOwnLength": {
+    "description": "Own goal dialog: label of the field for the goal's length."
+  },
+  "timerOwnLonger": "Longer than {goal}",
+  "@timerOwnLonger": {
+    "description": "Own goal dialog: under the length field when moving a running fast to a longer goal: the new goal must be longer than this.",
+    "placeholders": {
+      "goal": {
+        "type": "String",
+        "example": "36h"
+      }
+    }
+  },
+  "timerOwnHours": "Hours",
+  "@timerOwnHours": {
+    "description": "Own goal dialog: button, the length is in hours."
+  },
+  "timerOwnDays": "Days",
+  "@timerOwnDays": {
+    "description": "Own goal dialog: button, the length is in days."
+  },
+  "timerOwnSet": "Set",
+  "@timerOwnSet": {
+    "description": "Own goal dialog: button that sets the goal."
+  },
+  "timerLongTitle": "Longer than three days",
+  "@timerLongTitle": {
+    "description": "Title of the dialog shown when an own goal longer than 72 hours is set."
+  },
+  "timerLongWarning": "Fasting longer than three days is a serious undertaking. Talk to a doctor or other health professional before you start, and fast under their supervision.",
+  "@timerLongWarning": {
+    "description": "Dialog shown when an own goal longer than 72 hours is set."
+  },
+  "danielAbout": "\"Let them give us pulse to eat, and water to drink.\" Daniel 1:12. Pulse is food grown from seed: vegetables, beans, lentils and peas. After ten days Daniel and his friends looked healthier than those who ate the king's meat (Daniel 1:15). Later Daniel ate no pleasant bread, meat or wine for three full weeks (Daniel 10:2–3).",
+  "@danielAbout": {
+    "description": "Daniel fast dialog, shown when the Daniel fast goal is picked: what the fast is. The quotation is Daniel 1:12 in the King James Version: use a standard Bible translation in your language, with its book names and verse numbers."
+  },
+  "danielStrength": "Keeping your strength",
+  "@danielStrength": {
+    "description": "Daniel fast dialog: heading."
+  },
+  "danielProtein": "Vegetables on their own are low in protein. Eat pulses every day: beans, lentils, chickpeas and peas give the protein that leafy and root vegetables lack. Seeds add healthy fat. Drink plenty of water.",
+  "@danielProtein": {
+    "description": "Daniel fast dialog: paragraph under Keeping your strength."
+  },
+  "danielB12": "Plants give no vitamin B12. Three weeks is not usually a problem, but talk to a doctor first if you are pregnant, diabetic, underweight or on medication.",
+  "@danielB12": {
+    "description": "Daniel fast dialog: paragraph under Keeping your strength."
+  },
+  "danielDayOf": "Day {day} of {days}",
+  "@danielDayOf": {
+    "description": "Timer, Daniel fast: which day of the fast it is.",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "3"
+      },
+      "days": {
+        "type": "int",
+        "example": "21"
+      }
+    }
+  },
+  "danielDone": "Done",
+  "@danielDone": {
+    "description": "Timer, Daniel fast: shown in place of the end date once the three weeks are over."
+  },
+  "danielEnds": "Ends {date}",
+  "@danielEnds": {
+    "description": "Timer, Daniel fast: the day the fast ends.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Fri 8 Jan"
+      }
+    }
+  },
+  "danielCardText": "Vegetables to eat and water to drink, nothing else. The estimates below assume about {kcal} kcal of vegetables a day, every day.",
+  "@danielCardText": {
+    "description": "Timer, Daniel fast: the text on the day card, above the charts.",
+    "placeholders": {
+      "kcal": {
+        "type": "String",
+        "example": "800"
+      }
+    }
+  },
+  "timerGoalReached": "Goal reached",
+  "@timerGoalReached": {
+    "description": "Timer: under the clock once the fast has reached its goal."
+  },
+  "timerToGo": "{time} to go",
+  "@timerToGo": {
+    "description": "Timer: under the clock, how long is left until the goal. Tapping it picks a longer goal.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "5h 18m"
+      }
+    }
+  },
+  "timerEndTitle": "End fast?",
+  "@timerEndTitle": {
+    "description": "Title of the dialog that asks before ending the running fast."
+  },
+  "timerSoFar": "{length} so far",
+  "@timerSoFar": {
+    "description": "Text of the dialog that asks before ending the running fast: how long it has lasted.",
+    "placeholders": {
+      "length": {
+        "type": "String",
+        "example": "18h 42m"
+      }
+    }
+  },
+  "timerEnd": "End",
+  "@timerEnd": {
+    "description": "Button in the dialog that ends the running fast."
+  },
+  "timerRefeedTitle": "Break your fast gently",
+  "@timerRefeedTitle": {
+    "description": "Title of the dialog shown after ending a fast of 72 hours or more."
+  },
+  "timerRefeedText": "Start with small, light meals for the first few days. Eating normally straight after a long fast can be dangerous (refeeding syndrome). If you feel weak, short of breath or confused, get medical help.",
+  "@timerRefeedText": {
+    "description": "Text of the dialog shown after ending a fast of 72 hours or more."
+  },
+  "timerChangeStartTitle": "Change start time?",
+  "@timerChangeStartTitle": {
+    "description": "Title of the dialog that asks before moving the running fast's start."
+  },
+  "timerChangeStartText": "This fast will start {newStart} instead of {oldStart}. The old start time is replaced in your log and can't be restored.",
+  "@timerChangeStartText": {
+    "description": "Text of the dialog that asks before moving the running fast's start.",
+    "placeholders": {
+      "newStart": {
+        "type": "String",
+        "example": "Fri 18 Dec, 20:00"
+      },
+      "oldStart": {
+        "type": "String",
+        "example": "Fri 18 Dec, 21:59"
+      }
+    }
+  },
+  "timerChange": "Change",
+  "@timerChange": {
+    "description": "Button in the dialog that moves the running fast's start."
+  },
+  "timerLastFast": "Last fast {length}, ended {end}",
+  "@timerLastFast": {
+    "description": "Timer, not fasting: under the clock, the last fast's length and when it ended.",
+    "placeholders": {
+      "length": {
+        "type": "String",
+        "example": "18h 42m"
+      },
+      "end": {
+        "type": "String",
+        "example": "Fri 18 Dec, 21:59"
+      }
+    }
+  },
+  "timerStart": "Start",
+  "@timerStart": {
+    "description": "Timer, not fasting: heading over when the fast starts (now by default)."
+  },
+  "timerBackToNow": "Back to now",
+  "@timerBackToNow": {
+    "description": "Timer, not fasting: tooltip on the button that sets the start back to now."
+  },
+  "timerStartFast": "Start fast",
+  "@timerStartFast": {
+    "description": "Timer, not fasting: the big button that starts a fast."
+  },
+  "presetDanielDetail": "Vegetables and water. You still eat daily.",
+  "@presetDanielDetail": {
+    "description": "Timer, goal list: the line under the Daniel fast goal."
+  },
+  "cautionTitle": "Past 72 hours",
+  "@cautionTitle": {
+    "description": "Timer: heading of the red caution box shown once a fast passes 72 hours."
+  },
+  "cautionText": "Caution is advised. Fasting longer than 72 hours should be supervised by a doctor. Stop and eat if you feel faint, confused or unwell.",
+  "@cautionText": {
+    "description": "Timer: text of the red caution box shown once a fast passes 72 hours."
+  }
+}
