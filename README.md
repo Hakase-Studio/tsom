@@ -1,12 +1,14 @@
 # Tsom
 
 <p>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="32%" alt="Fast screen, 30 hours into a three-day fast">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="32%" alt="Log screen with the month's fasts">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="32%" alt="Body screen with calorie and fat burn estimates">
+  <img src="https://raw.githubusercontent.com/Hakase-Studio/tsom/main/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="32%" alt="Fast screen, 30 hours into a three-day fast">
+  <img src="https://raw.githubusercontent.com/Hakase-Studio/tsom/main/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="32%" alt="Log screen with the month's fasts">
+  <img src="https://raw.githubusercontent.com/Hakase-Studio/tsom/main/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="32%" alt="Body screen with calorie and fat burn estimates">
 </p>
 
 Tsom (צוֹם) is Hebrew for a fast. It's a fasting timer for Android with biblical fast goals, a log and body estimates. No internet, no accounts, no tracking.
+
+Download the APK from [Releases](https://github.com/Hakase-Studio/tsom/releases).
 
 ## Stages
 

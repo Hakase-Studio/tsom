@@ -7,6 +7,7 @@ A quiet fasting timer that shows which stage your body is in, to the millisecond
 <li>Estimates of glucose used, ketones, fat burned and water lost, from your body details</li>
 <li>Goals taken from fasts in scripture: until evening (Judges 20:26), even to even (Leviticus 23:32), three days (Esther 4:16), seven days (1 Samuel 31:13)</li>
 <li>A clear warning past 72 hours</li>
+<li>The Daniel fast (Daniel 1:12, 10:2–3): three weeks of vegetables and water, with its own estimates of fat and weight lost</li>
 </ul>
 
 <b>Log</b>
