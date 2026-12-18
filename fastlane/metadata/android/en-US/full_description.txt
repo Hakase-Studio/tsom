@@ -1,0 +1,30 @@
+A quiet fasting timer that shows which stage your body is in, to the millisecond.
+
+<b>Timer</b>
+<ul>
+<li>Stages from fed through glucose mode, fat burning, ketosis, autophagy, growth hormone, immune renewal and fat adapted</li>
+<li>Tap any stage to read what happens in it</li>
+<li>Estimates of glucose used, ketones, fat burned and water lost, from your body details</li>
+<li>Goals taken from fasts in scripture: until evening (Judges 20:26), even to even (Leviticus 23:32), three days (Esther 4:16), seven days (1 Samuel 31:13)</li>
+<li>A clear warning past 72 hours</li>
+</ul>
+
+<b>Log</b>
+<ul>
+<li>Calendar of past fasts, coloured by the deepest stage reached</li>
+<li>Total hours in each stage</li>
+<li>Import and export as CSV</li>
+</ul>
+
+<b>Body</b>
+<ul>
+<li>Daily calorie burn from resting rate, daily living and steps</li>
+<li>Fat burn per hour while fasting</li>
+<li>Metric and imperial</li>
+</ul>
+
+Light, dark and dynamic themes. Dynamic recolours the app for each stage. A colour-blind safe palette is built in.
+
+No internet permission, no accounts, no tracking. Everything stays on your phone.
+
+All figures are estimates, not medical advice.
