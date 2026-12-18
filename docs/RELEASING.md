@@ -35,16 +35,13 @@ IzzyOnDroid and Obtainium pick up the GitHub release by themselves. F-Droid sees
 
 ### IzzyOnDroid
 
-Open an issue at https://gitlab.com/IzzyOnDroid/repo/-/issues with the "App inclusion request" template:
-
-> **Tsom**, a fasting timer for Android with biblical fast goals, a log and body estimates.
-> Source: https://github.com/Hakase-Studio/tsom (GPL-3.0-only)
-> APK: GitHub releases, `tsom-<version>.apk` (universal, signed). Fastlane metadata is in the repo.
-> No internet permission, no trackers, no proprietary libraries.
+Requested on 2026-12-18 at https://codeberg.org/IzzyOnDroid/repodata/issues (template "App Inclusion Request"). Their policy is strongly against apps written with generative AI, and the form asks how much was used. Answer them honestly, then and later.
 
 ### F-Droid
 
-Fork https://gitlab.com/fdroid/fdroiddata, add `metadata/hakase.studio.tsom.yml` with the recipe below, and open a merge request. Their CI builds it; reviewers may ask for changes.
+Requested on 2026-12-18: https://gitlab.com/fdroid/fdroiddata/-/merge_requests/62906. Apps must be public for 6 months first, so expect it to wait until about June 2027.
+
+It adds `metadata/hakase.studio.tsom.yml`, the recipe below, from the `hakase.studio.tsom` branch of 825i's fork. Reviewers' requested changes go on that branch.
 
 ```yaml
 Categories:
