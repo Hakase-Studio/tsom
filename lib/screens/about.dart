@@ -94,6 +94,10 @@ class DisclaimerPage extends StatelessWidget {
   );
 }
 
+/// The version in pubspec.yaml, without the build number. A test keeps the
+/// two the same.
+const appVersion = '1.0.1';
+
 class StudioPage extends StatelessWidget {
   const StudioPage({super.key});
 
@@ -163,6 +167,15 @@ class StudioPage extends StatelessWidget {
                 launchUrl(_site, mode: LaunchMode.externalApplication),
             icon: const HakaseMark(size: 20),
             label: const Text('hakase.studio'),
+          ),
+        ),
+        const SizedBox(height: 24),
+        Text(
+          'Tsom $appVersion',
+          style: TextStyle(
+            fontSize: 13,
+            color: cs.onSurfaceVariant,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],
