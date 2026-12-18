@@ -895,17 +895,31 @@ class _ChartPainter extends CustomPainter {
   ) {
     canvas.save();
     canvas.clipRRect(_corners(size));
-    for (var i = 0; bands && !daniel && i < stages.length; i++) {
-      final a = stages[i].startH, b = math.min(trackEnd(i), range);
-      if (a >= range) break;
+    // Stage bands as one rectangle with hard colour stops. Separate
+    // rectangles meet part-way across a pixel on some screens, and their
+    // smoothed edges leave a faint seam between stages.
+    if (bands && !daniel) {
+      final colors = <Color>[], stops = <double>[];
+      for (var i = 0; i < stages.length && stages[i].startH < range; i++) {
+        final c = stages[i].color.withValues(alpha: 0.16);
+        colors.addAll([c, c]);
+        stops.addAll([
+          stages[i].startH / range,
+          math.min(trackEnd(i), range) / range,
+        ]);
+      }
+      if (stops.last < 1) {
+        colors.addAll([const Color(0x00000000), const Color(0x00000000)]);
+        stops.addAll([stops.last, 1]);
+      }
+      final all = Offset.zero & size;
       canvas.drawRect(
-        Rect.fromLTRB(
-          a / range * size.width,
-          0,
-          b / range * size.width,
-          size.height,
-        ),
-        Paint()..color = stages[i].color.withValues(alpha: 0.16),
+        all,
+        Paint()
+          ..shader = LinearGradient(
+            colors: colors,
+            stops: stops,
+          ).createShader(all),
       );
     }
 
