@@ -48,7 +48,9 @@ Fork https://gitlab.com/fdroid/fdroiddata, add `metadata/hakase.studio.tsom.yml`
 
 ```yaml
 Categories:
-  - Sports & Health
+  - Diet
+  - Health Manager
+  - Timer
 License: GPL-3.0-only
 AuthorName: Hakase Studio
 WebSite: https://hakase.studio
@@ -64,14 +66,14 @@ Repo: https://github.com/Hakase-Studio/tsom.git
 Builds:
   - versionName: 1.0.1
     versionCode: 2
-    commit: v1.0.1
+    commit: 9759b85b878206e35f15fb777d5b7a54c248c65c
     output: build/app/outputs/flutter-apk/app-release.apk
     srclibs:
       - flutter@3.50.3
     prebuild:
       - export PUB_CACHE=$(pwd)/.pub-cache
       - $$flutter$$/bin/flutter config --no-analytics
-      - $$flutter$$/bin/flutter pub get
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
     scandelete:
       - .pub-cache
     build:
