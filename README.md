@@ -1,24 +1,12 @@
 # Tsom
 
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="32%" alt="Fast screen, 30 hours into a three-day fast">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="32%" alt="Log screen with the month's fasts">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="32%" alt="Body screen with calorie and fat burn estimates">
+</p>
+
 Tsom (צוֹם) is Hebrew for a fast. It's a fasting timer for Android with biblical fast goals, a log and body estimates. No internet, no accounts, no tracking.
-
-## What it does
-
-**Fast.** A running clock, a bar showing each stage of the fast, what your body is doing right now, and four charts: glucose or kcal, ketones or insulin, fat burned or body fat %, weight or sodium lost. Tap a stage or drag along a chart to read it. Tap the clock to see or change when the fast started. You get a notification at each new stage and at your goal.
-
-Goals: until evening (Judges 20:26), even to even (Leviticus 23:32), three days (Esther 4:16), seven days (1 Samuel 31:13), your own, or none. Seven days, or your own goal past three, asks you to confirm first. Past 72 hours the app turns dark red with a warning.
-
-The Daniel fast (Daniel 1:12, 10:2–3) is three weeks of vegetables and water. It has a bar in days, charts for fat, weight and lean tissue lost, and now and then a shower of vegetables drawn in characters.
-
-**Log.** A calendar marked with the deepest stage you reached each day, monthly totals, hours in each stage, and every fast, all editable. CSV import and export.
-
-**Body.** Your age, height, weight, body fat and steps give your daily calorie burn, or type in your own. From that you get fat burned per hour while fasting and body fat lost per day. Metric or imperial.
-
-**Settings.** Light, dark or dynamic theme (tinted by the current stage). Standard or colour-blind colours. Four bar styles and three clock styles.
-
-There are three hidden backgrounds. Hold a 72-hour fast to unlock an hourglass. Complete until evening, even to even and three days to unlock a flame. Or enter a code in Settings: `tsom`, `purely` or `sakura`.
-
-On landscape screens (16:9 and similar) each tab is laid out to fit with no scrolling.
 
 ## Stages
 
