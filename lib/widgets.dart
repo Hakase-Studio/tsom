@@ -797,7 +797,9 @@ class _ChartPainter extends CustomPainter {
       size.height - (v - lo) / (hi - lo) * size.height,
     );
 
-    if (style == BarStyle.gradient || style == BarStyle.plain) {
+    if (!bands) {
+      _plain(canvas, size, p, n, ys);
+    } else if (style == BarStyle.gradient || style == BarStyle.plain) {
       _line(canvas, size, p, n, ys);
     } else {
       canvas.save();
@@ -817,7 +819,9 @@ class _ChartPainter extends CustomPainter {
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 2
-            ..color = daniel
+            ..color = !bands
+                ? cs.onSurface
+                : daniel
                 ? danielAt(hours / range)
                 : style == BarStyle.gradient
                 ? trackColor(hours)
@@ -829,17 +833,15 @@ class _ChartPainter extends CustomPainter {
 
   /// Dots or dithered pixels.
   void _cells(Canvas canvas, Size size, Offset Function(double, double) p) {
-    // In each column, the cells under the curve are lit.
-    // Up to now they take the stage colour of that hour, the top one solid
-    // so the curve reads as a line. Ahead of now they are fainter, and
-    // unlit dots fainter still. With stage bands off, everything but the
-    // part already fasted is grey.
+    // In each column, the cells under the curve are lit; the rest are left
+    // empty. Up to now they take the stage colour of that hour, the top one
+    // solid so the curve reads as a line. Ahead of now only the top one
+    // is lit, in grey.
     final dither = style == BarStyle.dithered;
     const pitch = 3.0, r = 1.2;
     final rows = dotCentres(size.height, pitch);
     var col = -1;
     final dot = Paint();
-    final quiet = cs.outlineVariant.withValues(alpha: 0.7);
     final grey = cs.onSurfaceVariant.withValues(alpha: 0.35);
     for (final x in dotCentres(size.width, pitch)) {
       col++;
@@ -849,15 +851,15 @@ class _ChartPainter extends CustomPainter {
       final lit = [for (final y in rows) y + pitch / 2 > curve];
       final top = lit.indexOf(true);
       for (var k = 0; k < rows.length; k++) {
+        // Ahead of now only the curve shows, as the line chart's does.
+        if (!lit[k] || (!done && k != top)) continue;
         final stage = daniel
             ? (dither ? danielDither(hr / range, col, k) : danielAt(hr / range))
             : dither
             ? ditherColor(hr, col, k)
             : stageColorAt(hr);
-        dot.color = !lit[k]
-            ? (bands ? stage.withValues(alpha: 0.18) : quiet)
-            : !done
-            ? (bands ? stage.withValues(alpha: 0.3) : grey)
+        dot.color = !done
+            ? grey
             : k == top
             ? stage
             : stage.withValues(alpha: 0.7);
@@ -884,8 +886,47 @@ class _ChartPainter extends CustomPainter {
   static RRect _corners(Size size) =>
       RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(6));
 
-  /// The line chart: stage bands behind, the whole curve faint, and the
-  /// part already fasted in the bar's colours, blending across stages.
+  /// With stages off on graphs: the curve alone, faint ahead of now.
+  void _plain(
+    Canvas canvas,
+    Size size,
+    Offset Function(double, double) p,
+    int n,
+    List<double> ys,
+  ) {
+    final now = hours <= 0 ? 0.0 : math.min(hours, range);
+    final ahead = Path(), done = Path();
+    for (var i = 0; i <= n; i++) {
+      final hr = range * i / n;
+      final o = p(hr, ys[i]);
+      i == 0 ? ahead.moveTo(o.dx, o.dy) : ahead.lineTo(o.dx, o.dy);
+    }
+    canvas.drawPath(
+      ahead,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..color = cs.outline.withValues(alpha: 0.5),
+    );
+    if (now <= 0) return;
+    final steps = math.max(2, (n * now / range).ceil());
+    for (var i = 0; i <= steps; i++) {
+      final hr = now * i / steps;
+      final o = p(hr, f(hr));
+      i == 0 ? done.moveTo(o.dx, o.dy) : done.lineTo(o.dx, o.dy);
+    }
+    canvas.drawPath(
+      done,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round
+        ..color = cs.onSurface,
+    );
+  }
+
+  /// The line chart: the whole curve faint, and the part already fasted in
+  /// the bar's colours, filled below, blending across stages.
   void _line(
     Canvas canvas,
     Size size,
@@ -895,34 +936,6 @@ class _ChartPainter extends CustomPainter {
   ) {
     canvas.save();
     canvas.clipRRect(_corners(size));
-    // Stage bands as one rectangle with hard colour stops. Separate
-    // rectangles meet part-way across a pixel on some screens, and their
-    // smoothed edges leave a faint seam between stages.
-    if (bands && !daniel) {
-      final colors = <Color>[], stops = <double>[];
-      for (var i = 0; i < stages.length && stages[i].startH < range; i++) {
-        final c = stages[i].color.withValues(alpha: 0.16);
-        colors.addAll([c, c]);
-        stops.addAll([
-          stages[i].startH / range,
-          math.min(trackEnd(i), range) / range,
-        ]);
-      }
-      if (stops.last < 1) {
-        colors.addAll([const Color(0x00000000), const Color(0x00000000)]);
-        stops.addAll([stops.last, 1]);
-      }
-      final all = Offset.zero & size;
-      canvas.drawRect(
-        all,
-        Paint()
-          ..shader = LinearGradient(
-            colors: colors,
-            stops: stops,
-          ).createShader(all),
-      );
-    }
-
     final grid = Paint()
       ..color = cs.outlineVariant
       ..strokeWidth = 1;
