@@ -106,6 +106,18 @@ class SettingsPage extends StatelessWidget {
                   onChanged: state.setGraphStages,
                 ),
                 const SizedBox(height: 24),
+                // Past 72 hours the warning background can be turned off
+                // for this fast; the caution on the Fast screen stays.
+                if (state.pastWarning) ...[
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Warning background'),
+                    subtitle: const Text('Red background past 72 hours'),
+                    value: state.warningBackground,
+                    onChanged: state.setWarningBackground,
+                  ),
+                  const SizedBox(height: 24),
+                ],
                 // Hidden backgrounds, once one is unlocked.
                 if (state.unlocked.isNotEmpty) ...[
                   const Label('Background'),

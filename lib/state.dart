@@ -44,6 +44,11 @@ class AppState extends ChangeNotifier {
   /// Goals from [purelyGoals] completed by such fasts.
   Set<String> _done = {};
 
+  /// The id of the fast whose warning background the user turned off. Tied
+  /// to one fast, so the next fast past 72 hours warns again. Kept out of
+  /// CSV exports.
+  int? _calm;
+
   Duration get elapsed =>
       active == null ? Duration.zero : DateTime.now().difference(active!.start);
   double get hours => elapsed.inMilliseconds / 3600000;
@@ -57,8 +62,20 @@ class AppState extends ChangeNotifier {
       warning || (active?.daniel ?? false) || backdrop != null;
 
   /// Fasting from food past 72 hours. A Daniel fast eats vegetables, so it
-  /// never sets this off.
-  bool get warning => active != null && !active!.daniel && hours >= 72;
+  /// never sets this off. The caution on the Fast screen follows this.
+  bool get pastWarning => active != null && !active!.daniel && hours >= 72;
+
+  /// Past 72 hours with the warning look on: dark, with the red background
+  /// behind every screen. The user can turn it off for the fast.
+  bool get warning => pastWarning && warningBackground;
+
+  bool get warningBackground => active == null || _calm != active!.id;
+
+  Future<void> setWarningBackground(bool on) async {
+    _calm = on ? null : active?.id;
+    notifyListeners();
+    await _put({'calm': '${_calm ?? ''}'});
+  }
 
   Future<void> load({String? path}) async {
     _db = await openDatabase(
@@ -115,6 +132,7 @@ class AppState extends ChangeNotifier {
     // Only an unlocked background can be shown, whatever a file says.
     backdrop = unlocked.where((e) => e.name == kv['backdrop']).firstOrNull;
     _clean = int.tryParse(kv['clean'] ?? '');
+    _calm = int.tryParse(kv['calm'] ?? '');
     _done = {...?kv['done']?.split(',').where((c) => c.isNotEmpty)};
 
     final rows = await _db.query('fasts', orderBy: 'start DESC');
