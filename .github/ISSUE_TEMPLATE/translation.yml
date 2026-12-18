@@ -1,0 +1,25 @@
+name: New language or translation fix
+description: Offer to translate Tsom, or report a wrong translation
+labels: ["translation"]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: The language and, if it matters, the region, such as "Chinese (Simplified)" or "Portuguese (Brazil)"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is this?
+      options:
+        - I'd like to translate Tsom into this language
+        - A translation is wrong or missing
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: For a wrong translation, say where in the app it is and what it should say.

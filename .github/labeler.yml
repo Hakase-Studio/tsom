@@ -1,0 +1,6 @@
+# Labels pull requests by the files they change.
+translation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/l10n/*.arb
+          - fastlane/metadata/android/*/**

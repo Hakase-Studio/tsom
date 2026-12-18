@@ -66,6 +66,17 @@ flutter build apk --release --split-per-abi
 
 The APK is unsigned unless `android/key.properties` exists, with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`.
 
+## Translating
+
+Tsom shows the phone's language when it has a translation, and English otherwise. Translations are welcome.
+
+1. Copy `lib/l10n/app_en.arb` to `lib/l10n/app_<code>.arb`, using the language code: `app_de.arb`, `app_ja.arb`, `app_zh.arb`. For a regional variant, add the region: `app_pt_BR.arb`.
+2. Change `"@@locale"` to the same code, and translate each value. Leave the keys, the `@` entries and anything in `{curly braces}` as they are. Each `@` entry says where the text appears.
+3. Optionally, translate the store listing: copy `fastlane/metadata/android/en-US` to a folder named for the language, like `de-DE`, and translate the text files.
+4. Open a pull request. It gets the `translation` label by itself.
+
+Not sure where to start? [Open a translation issue](https://github.com/Hakase-Studio/tsom/issues/new?template=translation.yml) first. Please don't submit machine translations without checking them: the stage texts include health advice.
+
 ## Licence
 
 GPL-3.0-only. See [LICENSE](LICENSE). Copyright 2026 Hakase Studio.
