@@ -21,7 +21,7 @@ android {
     }
 
     defaultConfig {
-        // Placeholder until the app is named. Fixed for good after the first release.
+        // Never change it: stores and installed copies know Tsom by this id.
         applicationId = "hakase.studio.tsom"
         // Adaptive vector icon only, so no PNG fallbacks are needed.
         minSdk = 26
