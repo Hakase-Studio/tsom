@@ -96,7 +96,7 @@ class DisclaimerPage extends StatelessWidget {
 
 /// The version in pubspec.yaml, without the build number. A test keeps the
 /// two the same.
-const appVersion = '1.0.1';
+const appVersion = '1.0.2';
 
 class StudioPage extends StatelessWidget {
   const StudioPage({super.key});
